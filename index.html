@@ -116,9 +116,10 @@ body.peek .ui{display:none}
 .fishgrid figcaption b{font-size:14px}
 #btns:not(.open)>button:not(#build):not(#more){display:none}
 #btns{gap:6px}#btns button{font-size:13px;padding:8px 10px}
-#top{gap:4px;max-width:calc(100vw - 116px)}#place{padding:4px 8px;font-size:12px}#load{padding:3px 8px;font-size:10.5px}
-#mini{width:104px;height:104px}
-@media (max-width:600px){#mini{width:96px;height:100px}#pedal{right:calc(12px + env(safe-area-inset-right,0px))}.pad#pedal button{width:84px;height:60px;font-size:16px}}
+#top{gap:4px;left:calc(8px + env(safe-area-inset-left,0px));top:calc(8px + env(safe-area-inset-top,0px));max-width:calc(100vw - 124px)}#place{padding:3px 7px;font-size:11px;border-radius:7px;line-height:1.2}#load{padding:2px 7px;font-size:9.5px;border-radius:7px;line-height:1.2}
+#mini{right:calc(8px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));width:112px;height:112px;border-width:2px}
+@media (max-width:600px){#mini{width:104px;height:104px}#pedal{right:calc(10px + env(safe-area-inset-right,0px))}.pad#pedal button{width:80px;height:58px;font-size:15px}body.hasjob #top{top:calc(46px + env(safe-area-inset-top,0px))}}
+@media (max-width:390px){#mini{width:96px;height:96px}.pad#pedal button{width:76px;height:56px;font-size:14px}}
 #fish,#shoot{left:auto;right:calc(14px + env(safe-area-inset-right,0px));transform:none;width:120px;white-space:normal;font-size:15px;padding:11px 8px}
 #fish{bottom:calc(180px + env(safe-area-inset-bottom,0px))}#shoot{bottom:calc(240px + env(safe-area-inset-bottom,0px))}
 #gather{bottom:calc(300px + env(safe-area-inset-bottom,0px));font-size:16px;padding:11px 16px}
@@ -153,8 +154,8 @@ body:not(.ready) #start>div::after{content:'Loading…';text-align:center}
 #campbtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(420px + env(safe-area-inset-bottom,0px));white-space:nowrap;background:#ff9a2a;color:#1b1408;padding:13px 20px}#campbtn[hidden],#campui[hidden]{display:none}
 #campui{position:fixed;inset:0;z-index:7;overflow-y:auto;background:rgba(6,12,8,.85);color:#f3efdd;padding:12px 16px}#campui .sheet{max-width:460px;margin:auto;background:#17281d;border-radius:14px;padding:14px}#campui header{display:flex;justify-content:space-between;align-items:center}#campui ul{list-style:none;padding:0}#campui li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid rgba(243,239,221,.15)}#campui p{width:100%;margin:4px 0 0;font-size:12px;opacity:.8}
 #look,#more,#cam,#moves [data-m=run],#btns{display:none!important}#view{touch-action:none}
-#side{position:fixed;right:calc(8px + env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:5px;width:82px;z-index:3}
-#side button,#side #bagbtn{position:static;width:100%;margin:0;padding:6px 6px;font-size:12px;border-radius:8px}#side button[hidden]{display:none}
+#side{position:fixed;right:calc(8px + env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:4px;width:70px;z-index:3}
+#side button,#side #bagbtn{position:static;width:100%;margin:0;padding:4px 5px;min-height:28px;font-size:11px;line-height:1.1;border-radius:7px}#side button[hidden]{display:none}
 #pause{position:fixed;inset:0;z-index:15;background:rgba(15,32,22,.96);overflow-y:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}#pause[hidden]{display:none}
 #pause>div{max-width:380px;margin:auto;display:flex;flex-direction:column;gap:10px}#pause button{position:static;display:block;width:100%;margin:0;padding:13px;font-size:16px;transform:none}#pause button[hidden]{display:none}#pause #resume{background:#e8a84c;color:#1b1408;font-size:20px;padding:17px}
 #moves{position:fixed;left:auto;top:auto;right:calc(14px + env(safe-area-inset-right,0px));transform:none;display:flex;flex-direction:row;gap:8px;width:auto}body:not(.foot) #moves,body.scoped #side{display:none!important}#moves button{position:static;min-width:72px;min-height:56px}
@@ -2058,7 +2059,7 @@ const MODS=[
  ['lockers','gear','Locking diffs','Far less sliding, strong in bogs',520,{mud:3,grip:-.1},2]
  ,['rooftent','roof','Roof tent rack','Folds on the roof. Park and deploy it to save and respawn there',350,{}]
 ].map(([id,slot,name,desc,price,s,p])=>({id,slot,name,desc,price,s,p}));
-const PRICE={mudtyres:180,bigtyres:420,winch:150,rack:120,flatbed:300,t4x4:900,hauler:1400};
+const PRICE={mudtyres:350,bigtyres:950,winch:350,rack:350,flatbed:950,t4x4:3500,hauler:8500};
 /* rare barn-find vehicles: one shell builder for the wreck and the restored truck */
 const RARE={classic:['Classic off-roader',0x3f6b4f],crawler:['Rock crawler',0xc4562b],vintage:['Vintage pickup',0x3f7f9e],buggy:['Vintage dune buggy',0xd9a520],flatbed:['Classic flatbed',0x8c2f2a],expedition:['Expedition rig',0x8a7a52],
  timber:['Timber Logging Rig',0x35593a],woodland:['Classic Woodland 4x4',0x7a4a2b],baja:['Baja Desert Buggy',0xe07b24],hopper:['Canyon Rock-Hopper',0xa8382a],
@@ -2160,7 +2161,7 @@ let SAVE='pineHollowSave';
 const isCab=id=>ITEMS.some(i=>i.id===id&&i.tab==='Cabin');
 let G={own:[],truck:'pickup',load:{wood:0,stone:0,scrap:0,engine:0},store:{wood:0,stone:0,scrap:0,engine:0}};
 try{const d=JSON.parse(localStorage.getItem(SAVE));if(d&&d.own)G=unpack(d);}catch(e){}
-G.cash??=200;G.fit??={};
+G.cash??=650;G.bankBalance??=0;G.fit??={};
 /* one slot = shared player state + a separate world per map. In memory, G is the flat view of the current map. */
 function unpack(d){
  const none={wood:0,stone:0,scrap:0,engine:0};d.load={...none,...d.load};d.store={...none,...d.store};d.truck||='pickup';
@@ -2268,14 +2269,14 @@ let near=null;
 function gather(){
  if(!playing)return;
  const n=near;
- if(onFoot&&!n)return;
- if(onFoot&&n.kind==='heavy'){toast('Bring the truck up to winch this out.');return;}
+ if(onFoot&&!n){if(hook)toast(has('winch')?'Drive Truck Near to Tow':'Requires Winch (Buy at Garage)');return;}
+ if(onFoot&&n.kind==='heavy'){toast(has('winch')?'Drive Truck Near to Tow':'Requires Winch (Buy at Garage)');return;}
  if(onFoot&&Math.hypot(man.x-car.x,man.z-car.z)>15){
   const room=bagSize()-bagUsed();if(room<=0){toast('Bag full. Empty it at the truck.');return;}
   const got=Math.min(room,{wood:5,stone:5,scrap:6}[n.kind]);tk().mats[n.kind]+=got;
   n.back=150;n.g.visible=n.mark.visible=false;toast(`+${got} ${MATS[n.kind].toLowerCase()} in your bag`);save();return;}
- if(!n){if(towed){towed=null;toast('Unhooked');}else if(hook){if(has('winch')){towed=hook;toast('Hooked. Tow it to the Garage drop-off bay.');}else toast('You need a winch: buy one at the garage.');}return;}
- if(n.kind==='heavy'&&!has('winch')){toast('Stuck fast. You need a winch.');return;}
+ if(!n){if(towed){towed=null;toast('Unhooked');}else if(hook){if(has('winch')){towed=hook;toast('Hooked. Tow it to the Garage drop-off bay.');}else toast('Requires Winch (Buy at Garage)');}return;}
+ if(n.kind==='heavy'&&!has('winch')){toast('Requires Winch (Buy at Garage)');return;}
  const free=capacity()-carried();
  if(n.kind!=='heavy'&&free<=0){toast('Truck full. Haul it home.');return;}
  const key=n.kind==='heavy'?'scrap':n.kind,got=Math.min(free,{wood:5,stone:5,scrap:6,heavy:12}[n.kind]);
@@ -2350,7 +2351,7 @@ $('menu').addEventListener('click',e=>{const d=e.target.dataset;
 });
 function startOver(){
  try{localStorage.removeItem(SAVE);}catch(e){}
- G={own:[],truck:'pickup',cash:200,fit:{},load:{wood:0,stone:0,scrap:0,engine:0},store:{wood:0,stone:0,scrap:0,engine:0}};
+ G={own:[],truck:'pickup',cash:650,bankBalance:0,fit:{},load:{wood:0,stone:0,scrap:0,engine:0},store:{wood:0,stone:0,scrap:0,engine:0}};
  towed=null;for(const w of wrecks)resetWreck(w);
  for(const n of nodes){n.back=0;n.g.visible=n.mark.visible=true;}
  cabinHome();dress();hud();menu();$('menu').hidden=true;}
@@ -2367,12 +2368,12 @@ function startOver(){
  b.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();go();}});
  b.addEventListener('contextmenu',e=>e.preventDefault());
  b.textContent='Start over';}
-/* salvage yard (rotated to face west into the frontier town square) */
+/* salvage yard (rotated to face west into the frontier town square, cleared outward for wider 13m bay) */
 {const y=ground(YARD.x,YARD.z),g=new THREE.Group();g.position.set(YARD.x,y,YARD.z);g.rotation.y=-Math.PI/2;scene.add(g);
- box(7,3.4,5,0x6d7478,8,1.7,-6,g);box(7.6,.35,5.6,0x9c4a32,8,3.55,-6,g);box(2.6,2.4,.2,0x2a2c2b,7,1.2,-3.45,g);
- for(const x of [-9,-3])box(.4,5,.4,0x5c3f26,x,2.5,-9,g);box(6.6,1.2,.3,0xffc56b,-6,4.8,-9,g);
- for(let i=0;i<3;i++)box(2.2,.8,3.8,[0x6d3b2a,0xa5612f,0x55603f][i],-9,.5+i*.85,-7,g).rotation.y=i*.3;
- solids.push({x:YARD.x+6,z:YARD.z+6.5,r:2.8},{x:YARD.x+6,z:YARD.z+9.5,r:2.8},{x:YARD.x+7,z:YARD.z-9,r:2.2});}
+ box(7,3.4,5,0x6d7478,11,1.7,-6,g);box(7.6,.35,5.6,0x9c4a32,11,3.55,-6,g);box(2.6,2.4,.2,0x2a2c2b,10,1.2,-3.45,g);
+ for(const x of [-12.2,-7.8])box(.4,5,.4,0x5c3f26,x,2.5,-9.5,g);box(5.4,1.2,.3,0xffc56b,-10,4.8,-9.5,g);
+ for(let i=0;i<3;i++)box(2.2,.8,3.8,[0x6d3b2a,0xa5612f,0x55603f][i],-10.5,.5+i*.85,-7,g).rotation.y=i*.3;
+ solids.push({x:YARD.x+6,z:YARD.z+9.4,r:2.8},{x:YARD.x+6,z:YARD.z+12.6,r:2.8},{x:YARD.x+7,z:YARD.z-10.5,r:2.4});}
 /* fishing shack beside the lake, door faces the trail to the west */
 {const y=ground(SHACK.x,SHACK.z),g=new THREE.Group();g.position.set(SHACK.x,y,SHACK.z);scene.add(g);
  box(4.4,3,4.6,0x5f7f86,.3,1.5,0,g);box(5.6,.3,5.4,0x8c3f2e,.2,3.2,0,g);box(3.6,.6,5.4,0x8c3f2e,.2,3.6,0,g);
@@ -2436,10 +2437,10 @@ const wrecks=outer.length?[[0,4],[0,9],[3,2],[4,6],[5,3],[7,5],[7,11],[9,0]].map
  const path=outer[p]||outer[0];i%=path.length-1;const a=path[i],b=path[i+1],x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,g=new THREE.Group(),c=[0x6d3b2a,0x55603f,0x3f5f8a,0xa5612f][n%4];scene.add(g);
  wreckModel(g,n,c);
  const mark=new THREE.Mesh(new THREE.OctahedronGeometry(.8),new THREE.MeshBasicMaterial({color:0xd070ff}));scene.add(mark);
- const w={g,mark,n,c,rare:null,hx:x,hz:z,x,z,back:0,pay:220};resetWreck(w);return w;}):[];
+ const w={g,mark,n,c,rare:null,hx:x,hz:z,x,z,back:0,pay:220+(n%3)*40};resetWreck(w);return w;}):[];
 function debris(w,on){for(const o of w.g.children)if(o.name==='debris')o.visible=on;}
 for(const h of hard){const i=h.p.length>>1,x=h.p[i][0],z=h.p[i][1],g=wrecks[h.g].g.clone();scene.add(g);const mark=wrecks[0].mark.clone();scene.add(mark);
- const w={g,mark,trail:h,n:h.g,c:wrecks[h.g].c,rare:wrecks[h.g].rare,hx:x,hz:z,x,z,back:0,pay:[350,600,1000][h.g]};resetWreck(w);wrecks.push(w);}
+ const w={g,mark,trail:h,n:h.g,c:wrecks[h.g].c,rare:wrecks[h.g].rare,hx:x,hz:z,x,z,back:0,pay:[240,340,450][h.g]};resetWreck(w);wrecks.push(w);}
 /* ---- even wreck spacing: farthest-point picks along road verges, shared by towable and static wrecks.
    No randomness, so every co-op player gets the same spots. Static wrecks with no room are removed. ---- */
 {const GAP=W<400?45:85,cand=[],taken=[];
@@ -2484,14 +2485,14 @@ var struggling=false,towed=null,hook=null,bogged=false;
 nodes.filter(q=>q.kind==='scrap'||q.kind==='heavy').forEach((q,i)=>{junk(q.g);q.g.clear();wreckModel(q.g,i,q.kind==='heavy'?0x6d3b2a:0xa5612f);});
 function barnFind(w){
  $('barnfind')?.remove();for(const k in keys)keys[k]=false;stickX=stickY=0;car.v=car.vx=car.vz=0;
- const name=RARE[w.rare][0],owned=(G.rare||[]).includes(w.rare),can=!owned&&G.store.scrap>=25&&G.store.wood>=15&&G.cash>=200,cash=Math.max(250,w.pay);
+ const name=RARE[w.rare][0],owned=(G.rare||[]).includes(w.rare),restCost=[1200,1800,2500][w.tier||0],can=!owned&&G.store.scrap>=25&&G.store.wood>=15&&G.cash>=restCost,cash=Math.max(450,w.pay);
  const el=document.createElement('div');el.id='barnfind';el.style.cssText='position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:#0009';
  el.innerHTML=`<div style="background:#2b2a24;color:#f3efdd;border:3px solid #ffd24a;border-radius:14px;padding:18px;max-width:320px;text-align:center"><h3>★ Rare Barn-Find: ${name}</h3><p>You have ${G.store.scrap} scrap, ${G.store.wood} wood, $${G.cash}</p>`+
-  [['sell',`Scrap for Cash ($${cash})`,1],['keep',owned?'Already in your Garage':'Restore &amp; Keep (25 scrap, 15 wood, $200)',can],['later','Not yet (leave it here)',1]].map(([a,t,ok])=>`<button class="ui" data-a="${a}" ${ok?'':'disabled'} style="position:static;display:block;width:100%;margin:8px 0;padding:12px;opacity:${ok?1:.5}">${t}</button>`).join('')+'</div>';
+  [['sell',`Scrap for Cash ($${cash})`,1],['keep',owned?'Already in your Garage':`Restore &amp; Keep (25 scrap, 15 wood, $${restCost.toLocaleString()})`,can],['later','Not yet (leave it here)',1]].map(([a,t,ok])=>`<button class="ui" data-a="${a}" ${ok?'':'disabled'} style="position:static;display:block;width:100%;margin:8px 0;padding:12px;opacity:${ok?1:.5}">${t}</button>`).join('')+'</div>';
  document.body.appendChild(el);
  el.onclick=e=>{const a=e.target.dataset.a;if(!a)return;el.remove();if(a==='later')return;
   if(a==='sell'){G.cash+=cash;toast('Barn-find scrapped: +$'+cash);}
-  else{G.store.scrap-=25;G.store.wood-=15;G.cash-=200;G.rare=[...(G.rare||[]),w.rare];G.truck='pickup';G.fit.rare=w.rare;dress();toast(name+' restored and added to your Garage');}
+  else{G.store.scrap-=25;G.store.wood-=15;G.cash-=restCost;G.rare=[...(G.rare||[]),w.rare];G.truck='pickup';G.fit.rare=w.rare;dress();toast(name+' restored and added to your Garage');}
   w.back=300;w.g.visible=w.mark.visible=false;save();hud();};
 }
 const cable=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,1),mat(0x222222));cable.visible=false;scene.add(cable);
@@ -2499,7 +2500,7 @@ const _towA=new THREE.Vector3(),_towB=new THREE.Vector3();
 function tow(dt){
  for(const w of wrecks)if(w.back>0){w.back-=dt;if(w.back<=0)resetWreck(w);}
  hook=null;cable.visible=!!towed;
- if(!towed){for(const w of wrecks){w.mark.rotation.y+=dt*2;w.mark.scale.setScalar(over?3:1);if(!w.back&&Math.hypot(w.x-car.x,w.z-car.z)<8)hook=w;}return;}
+ if(!towed){const ref=me();for(const w of wrecks){w.mark.rotation.y+=dt*2;w.mark.scale.setScalar(over?3:1);if(!w.back&&Math.hypot(w.x-ref.x,w.z-ref.z)<8)hook=w;}return;}
  debris(towed,false);/* loose parts stay behind */
  const w=towed,tx=car.x-Math.sin(car.a)*2.6,tz=car.z-Math.cos(car.a)*2.6,dx=tx-w.x,dz=tz-w.z,d=Math.hypot(dx,dz);
  if(d>30){w.x=tx;w.z=tz;}else if(d>5){w.x+=dx/d*(d-5);w.z+=dz/d*(d-5);w.g.rotation.y=Math.atan2(dx,dz);}
@@ -2530,17 +2531,23 @@ $('mapctl').addEventListener('click',e=>{const m=e.target.dataset.m;
 const key=n=>'pineHollowSave'+(n>1?n:'');
 const read=n=>{try{const d=JSON.parse(localStorage.getItem(key(n)));return d&&d.own?unpack(d):null;}catch(e){return null;}};
 function keepPos(){if(playing){G.pos={x:car.x,z:car.z,a:car.a,man:onFoot?{x:man.x,z:man.z,a:man.a}:null};save();}}
-function slots(){$('slots').innerHTML=[1,2,3].map(n=>{const d=read(n);return `<div class="slot" style="margin-bottom:8px"><button data-load="${n}"><b>Slot ${n}</b><br>${d?`$${d.cash??200} · ${{pickup:'Old pickup',t4x4:'Trail 4x4',hauler:'Heavy hauler'}[d.truck]} · ${d.own.length} upgrades`:'Empty: start new game'}</button>${d?`<button data-del="${n}">${sure2===n?'Confirm?':'Delete'}</button>`:''}</div>`;}).join('');}
-function openStart(){keepPos();playing=false;peek=false;sure2=0;setMap(false);document.body.classList.remove('peek');$('menu').hidden=true;$('bag').hidden=true;$('start').hidden=false;stickX=stickY=0;for(const k in keys)keys[k]=false;slots();}
+const LAST_SLOT_KEY='pineHollowLastSlot';
+const getLastSlot=()=>{try{const v=+(localStorage.getItem(LAST_SLOT_KEY)||1);return v>=1&&v<=3?v:1;}catch(e){return 1;}};
+let selSlot=getLastSlot();
+const setLastSlot=n=>{selSlot=n>=1&&n<=3?n:1;try{localStorage.setItem(LAST_SLOT_KEY,String(selSlot));}catch(e){}};
+const syncPlayBtn=()=>{const b=$('playnow');if(b){b.textContent=`Play (Slot ${selSlot})`;b.setAttribute('aria-label',`Play save slot ${selSlot}`);}};
+function slots(){$('slots').innerHTML=[1,2,3].map(n=>{const d=read(n),on=n===selSlot;return `<div class="slot" style="margin-bottom:8px"><button data-pick="${n}" class="${on?'on':''}" aria-pressed="${on}"><b>${on?'✓ ':''}Slot ${n}</b><br>${d?`$${d.cash??650} · ${{pickup:'Old pickup',t4x4:'Trail 4x4',hauler:'Heavy hauler'}[d.truck]} · ${d.own.length} upgrades`:'Empty: start new game'}</button>${d?`<button data-del="${n}">${sure2===n?'Confirm?':'Delete'}</button>`:''}</div>`;}).join('');syncPlayBtn();}
+function openStart(){selSlot=getLastSlot();keepPos();playing=false;peek=false;sure2=0;setMap(false);document.body.classList.remove('peek');$('menu').hidden=true;$('bag').hidden=true;$('start').hidden=false;stickX=stickY=0;for(const k in keys)keys[k]=false;slots();}
 let charFor=()=>({skin:1}),charModel=null;
-function loadSlot(n){SAVE=key(n);leaveRides();
+function loadSlot(n){setLastSlot(n);SAVE=key(n);leaveRides();
  if(!read(n))try{const raw=localStorage.getItem(SAVE);if(raw)localStorage.setItem(SAVE+'.bak',raw);}catch(e){}
- G=read(n)||{own:[],truck:'pickup',load:{wood:0,stone:0,scrap:0,engine:0},store:{wood:0,stone:0,scrap:0,engine:0}};G.cash??=200;G.fit??={};G.char??=charFor(n);
+ G=read(n)||{own:[],truck:'pickup',load:{wood:0,stone:0,scrap:0,engine:0},store:{wood:0,stone:0,scrap:0,engine:0}};G.cash??=650;G.bankBalance??=0;G.fit??={};G.char??=charFor(n);
  towed=hook=near=null;for(const w of wrecks)resetWreck(w);for(const q of nodes){q.back=0;q.g.visible=q.mark.visible=!ARENA;}
  const fits=o=>!o||(Number.isFinite(o.x)&&Number.isFinite(o.z)&&Math.abs(o.x)<W/2-16&&Math.abs(o.z)<H/2-16&&ground(o.x,o.z)>=WATER+.15&&!solids.some(s=>s.r>=1.5&&Math.hypot(o.x-s.x,o.z-s.z)<s.r+.8)),p=G.pos&&fits(G.pos)&&fits(G.pos.man)?G.pos:{x:CABIN.x+4,z:CABIN.z+3,a:CABIN_FACE};Object.assign(car,{x:p.x,z:p.z,a:p.a},{v:0,vx:0,vz:0,steer:0,acc:0});
  if(p.man)Object.assign(man,p.man);else Object.assign(man,{x:p.x,z:p.z,a:p.a});driveYaw=drivePitch=camYaw=camPitch=camHeld=0;setFoot(!!p.man);const bed=bedSpawn();if(bed)wakeAtBed(bed);playing=true;snap=true;$('start').hidden=true;save();dress();hud();}
 $('slots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.load)loadSlot(+d.load);
+ if(d.pick){setLastSlot(+d.pick);slots();}
+ else if(d.load)loadSlot(+d.load);
  });
 {const el=$('slots');let b=null,t0=0,raf=0,label='';
  const stop=()=>{cancelAnimationFrame(raf);if(b){b.style.backgroundImage='';b.textContent=label;}b=null;};
@@ -2587,10 +2594,10 @@ $('door').onclick=door;
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='f'&&!e.repeat)door();});
 /* fishing: [name, sale price, how common] */
 const FISH={
- lake:[['Perch',10,6],['Bream',12,5],['Rainbow trout',18,5],['Zander',32,3],['Pike',45,2],['Lake trout',55,1.4],['Sturgeon',130,.4]],
- stream:[['Minnow',4,5],['Grayling',14,5],['Chub',12,4],['Brown trout',20,5],['Barbel',30,3],['Salmon',55,1],['Golden trout',95,.4]],
- pond:[['Roach',8,6],['Rudd',9,5],['Perch',10,4],['Tench',22,3],['Carp',35,2],['Golden koi',90,.4]],
- swamp:[['Bullhead',9,5],['Eel',22,5],['Bowfin',28,3],['Catfish',40,3],['Longnose gar',60,1.5],['Old Mossback',150,.4]]};
+ lake:[['Perch',20,6],['Bream',24,5],['Rainbow trout',34,5],['Zander',52,3],['Pike',90,2],['Lake trout',125,1.4],['Sturgeon',220,.4]],
+ stream:[['Minnow',20,5],['Grayling',26,5],['Chub',24,4],['Brown trout',36,5],['Barbel',48,3],['Salmon',95,1],['Golden trout',180,.4]],
+ pond:[['Roach',20,6],['Rudd',22,5],['Perch',22,4],['Tench',38,3],['Carp',55,2],['Golden koi',175,.4]],
+ swamp:[['Bullhead',20,5],['Eel',36,5],['Bowfin',46,3],['Catfish',55,3],['Longnose gar',105,1.5],['Old Mossback',215,.4]]};
 /* pictures: [back, belly, fin, body height, marking, marking colour, extra] */
 const LOOK={
  'Perch':['#7d9a3a','#e6dc8a','#e2622c',17,'bars','#2f4420'],
@@ -2821,17 +2828,40 @@ function stepHeight(dt){
  if(jumpV||y>g+.5){jumpV-=16*dt;y+=jumpV*dt;if(y<=g){y=g;jumpV=0;}}else y=g;
  feet=y;jumpY=y-height(man.x,man.z);}
 function walk(dt){
- man.a+=camYaw;camYaw=0;
  const turn=(keys.l?1:0)-(keys.r?1:0);
- let go=(keys.f?1:0)-(keys.b?1:0);if(Math.abs(stickY)>.3)go=-Math.sign(stickY);
- const side=Math.abs(stickX)>.3?stickX:0;
+ const stickMag=Math.min(1,Math.hypot(stickX,stickY));
+ const useStick=stickMag>.12&&!keys.f&&!keys.b;
+ const terrainMul=height(man.x,man.z)<WATER||inMud(man.x,man.z)?.5:1;
+ let go=(keys.f?1:0)-(keys.b?1:0),fwd=0,str=0,stepRate=6.5;
+ if(useStick){
+  /* Progressive analog thumbstick: light push walks (~2–4 MPH), push >0.75 smoothly sprints (~8.5 MPH) */
+  const dirY=-stickY/stickMag,dirX=stickX/stickMag;
+  const walkT=Math.min(1,(stickMag-.12)/.63);
+  let stickSpd=1.79*(.45+.55*walkT);
+  if(dirY>.1&&stickMag>.75&&!crouched){
+   const st=Math.min(1,(stickMag-.75)/.25),sSmooth=st*st*(3-2*st);
+   stickSpd=1.79+(3.80-1.79)*sSmooth;
+  }else if((running||keys.run)&&!crouched&&dirY>.1){
+   stickSpd=3.80*(.45+.55*walkT);
+  }
+  if(crouched)stickSpd*=.55;
+  const sp=stickSpd*(dirY<-.1?.75:1)*terrainMul;
+  fwd=dirY*sp;str=dirX*sp;
+  go=Math.max(Math.abs(dirY),Math.abs(dirX));
+  stepRate=Math.max(5.2,Math.min(10.5,5.2+((stickSpd-.8)/3.0)*5.3));
+ }else{
+  const pace=crouched?.55:running||keys.run?1.9:1,mud=terrainMul*pace;
+  fwd=go*(go<0?1.35:2.0)*mud;str=0;
+  stepRate=running||keys.run?10.5:6.5;
+ }
+ /* Free 360° camera orbit while standing still (speed < 0.1): keep body facing fixed until walking again */
+ const spd=Math.hypot(fwd,str);
+ if(spd>=.1&&camYaw){man.a+=camYaw;camYaw=0;}
  man.a+=turn*dt*2.6;
- const pace=crouched?.55:running||keys.run?1.9:1,mud=(height(man.x,man.z)<WATER||inMud(man.x,man.z)?.5:1)*pace,fwd=go*(go<0?1.35:2.0)*mud,str=side*1.55*mud,
-  nx=man.x+(Math.sin(man.a)*fwd-Math.cos(man.a)*str)*dt,nz=man.z+(Math.cos(man.a)*fwd+Math.sin(man.a)*str)*dt;
+ const nx=man.x+(Math.sin(man.a)*fwd-Math.cos(man.a)*str)*dt,nz=man.z+(Math.cos(man.a)*fwd+Math.sin(man.a)*str)*dt;
  if(walkable(nx,nz)){man.x=nx;man.z=nz;}else if(walkable(nx,man.z))man.x=nx;else if(walkable(man.x,nz))man.z=nz;
- go=go||Math.sign(side);
  stepHeight(dt);
- man.step=go?man.step+dt*(running||keys.run?10.5:6.5):0;const sw=Math.sin(man.step)*.7;legs[0].rotation.x=sw;legs[1].rotation.x=-sw;arms[0].rotation.x=-sw;arms[1].rotation.x=sw;
+ man.step=go?man.step+dt*stepRate:0;const sw=Math.sin(man.step)*.7;legs[0].rotation.x=sw;legs[1].rotation.x=-sw;arms[0].rotation.x=-sw;arms[1].rotation.x=sw;
  spray(dt,false,false);
  fishing(dt,!!(go||turn));
 }
@@ -2845,10 +2875,10 @@ function tick(dt){
  }
  const canAct=playing&&!over&&!document.body.classList.contains('scoped')&&$('menu').hidden&&$('bag').hidden;
  const usable=near&&(onFoot||near.kind==='heavy');
- $('gather').hidden=!canAct||(!usable&&(onFoot||(!hook&&!towed)));
- if(!usable&&(hook||towed)){const gtxt=towed?'Unhook wreck':has('winch')?'Hook up winch':'Wreck (needs winch)';if($('gather').textContent!==gtxt)$('gather').textContent=gtxt;}
+ $('gather').hidden=!canAct||(!usable&&!hook&&!towed);
+ if(!usable&&(hook||towed)){const gtxt=towed?'Unhook wreck':onFoot?(has('winch')?'Drive Truck Near to Tow':'Requires Winch (Buy at Garage)'):has('winch')?'Hook Winch to Tow':'Requires Winch (Buy at Garage)';if($('gather').textContent!==gtxt)$('gather').textContent=gtxt;}
  const btxt=atShack()?'Fish shack':atYard()?'Garage':'Cabin';if($('build').textContent!==btxt)$('build').textContent=btxt;
- if(usable){const gtxt={wood:'Load wood',stone:'Load stone',scrap:'Strip wreck',heavy:has('winch')?'Winch wreck out':'Sunken wreck'}[near.kind];if($('gather').textContent!==gtxt)$('gather').textContent=gtxt;}
+ if(usable){const gtxt={wood:'Load wood',stone:'Load stone',scrap:'Strip wreck',heavy:onFoot?(has('winch')?'Drive Truck Near to Tow':'Requires Winch (Buy at Garage)'):has('winch')?'Hook Winch to Tow':'Requires Winch (Buy at Garage)'}[near.kind];if($('gather').textContent!==gtxt)$('gather').textContent=gtxt;}
  if(home()&&(carried()||G.load.engine))unload();
  if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').hidden=true;}
 }
@@ -2882,12 +2912,12 @@ function frame(now){
 }
 /* ===== HUNTING (add-on: wraps existing functions, leaves them unchanged) ===== */
 /* name, pay, how common, size, colour, extra, wary, wild country only */
-const GAME=[['Rabbit',12,6,.45,'#a08a70','ears',9],['Duck',15,5,.4,'#4f7a4a','bill',11],['Turkey',28,4,.65,'#6d3b2a','fan',13],['Red fox',35,3,.7,'#c8622a','tail',15],['White-tailed deer',70,3,1.25,'#a5713f','antler',18],['Wild boar',80,2,1.05,'#4a3b32','tusk',12],['Elk',150,1.2,1.6,'#8a6a45','antler',20,1],['Black bear',220,.7,1.7,'#26221f','',14,1],['Ghost buck',450,.3,1.35,'#eeeade','antler',24,1],
-['Squirrel',8,6,.35,'#a0522d','tail',8],['Pheasant',22,4,.5,'#a3541f','tail',12],['Raccoon',25,3.5,.6,'#6f7072','tail',10],['Coyote',45,2.5,.85,'#9a8560','tail',16],['Moose',190,.9,1.9,'#4b3524','antler',18,1],['Cougar',240,.7,1.25,'#c39a5f','tail',22,1],
-['Silver fox',180,.5,.7,'#b9c2cc','tail',20],['Golden pheasant',210,.45,.5,'#e8b21c','tail',17],['White boar',320,.35,1.1,'#e6ddd0','tusk',16,1],['Arctic wolf',380,.3,1.1,'#dfe8ee','tail',24,1],
-['Quail',14,4,.38,'#8a7458','bill',9],['Goose',24,3,.6,'#8d8a80','bill',12],['Badger',40,2.5,.6,'#6a6a68','',9],['Skunk',30,2.5,.55,'#1c1b1a','tail',7],['Bobcat',110,1.2,.85,'#b08350','',17],
-['Mountain goat',130,1.2,1,'#eceae2','antler',15,1],['Bison',260,.6,1.9,'#4a3322','',11,1],['Grizzly bear',300,.45,1.85,'#7a5230','',14,1],['Peacock',240,.4,.7,'#1c5fa8','fan',15],['White stag',500,.25,1.5,'#f6f4ec','antler',22,1],
-['Timber wolf',140,1.6,1.05,'#7d8085','tail',18],['Bighorn sheep',150,1.6,1.05,'#b08d65','antler',16]];
+const GAME=[['Rabbit',20,6,.45,'#a08a70','ears',9],['Duck',24,5,.4,'#4f7a4a','bill',11],['Turkey',38,4,.65,'#6d3b2a','fan',13],['Red fox',48,3,.7,'#c8622a','tail',15],['White-tailed deer',95,3,1.25,'#a5713f','antler',18],['Wild boar',110,2,1.05,'#4a3b32','tusk',12],['Elk',175,1.2,1.6,'#8a6a45','antler',20,1],['Black bear',205,.7,1.7,'#26221f','',14,1],['Ghost buck',220,.3,1.35,'#eeeade','antler',24,1],
+['Squirrel',20,6,.35,'#a0522d','tail',8],['Pheasant',32,4,.5,'#a3541f','tail',12],['Raccoon',35,3.5,.6,'#6f7072','tail',10],['Coyote',55,2.5,.85,'#9a8560','tail',16],['Moose',190,.9,1.9,'#4b3524','antler',18,1],['Cougar',200,.7,1.25,'#c39a5f','tail',22,1],
+['Silver fox',145,.5,.7,'#b9c2cc','tail',20],['Golden pheasant',150,.45,.5,'#e8b21c','tail',17],['White boar',185,.35,1.1,'#e6ddd0','tusk',16,1],['Arctic wolf',210,.3,1.1,'#dfe8ee','tail',24,1],
+['Quail',22,4,.38,'#8a7458','bill',9],['Goose',34,3,.6,'#8d8a80','bill',12],['Badger',46,2.5,.6,'#6a6a68','',9],['Skunk',36,2.5,.55,'#1c1b1a','tail',7],['Bobcat',115,1.2,.85,'#b08350','',17],
+['Mountain goat',130,1.2,1,'#eceae2','antler',15,1],['Bison',215,.6,1.9,'#4a3322','',11,1],['Grizzly bear',220,.45,1.85,'#7a5230','',14,1],['Peacock',155,.4,.7,'#1c5fa8','fan',15],['White stag',220,.25,1.5,'#f6f4ec','antler',22,1],
+['Timber wolf',135,1.6,1.05,'#7d8085','tail',18],['Bighorn sheep',140,1.6,1.05,'#b08d65','antler',16]];
 /* which maps (1-4) a species lives on; unlisted species live everywhere */
 const RANGE={'Moose':[3,4],'Elk':[3,4],'Mountain goat':[2,4],'Bighorn sheep':[2,4],'Timber wolf':[4],'Coyote':[2,3],'Bison':[3],'Wild boar':[1,2],'Red fox':[1,3,4]};
 const onMap=a=>CUSTOM?CUSTOM.wildlife.includes(a[0]):!RANGE[a[0]]||RANGE[a[0]].includes(MAP4?4:MAP3?3:MAP2?2:1);
@@ -3278,7 +3308,7 @@ function makeCargoContract(used){
  if(!from){from=depots[0];to=depots[depots.length-1];bestDist=Math.hypot(from.x-to.x,from.z-to.z);}
  used.add(from.name+'->'+to.name);
  const cargo=pickOne(FREIGHT),diff=bestDist>280?3:bestDist>150?2:1;
- const pay=r5(85+bestDist*.55+diff*45),bonus=r5(pay*.25);
+ const pay=Math.max([0,180,380,650][diff],Math.min([0,450,780,1200][diff],r5([0,210,440,720][diff]+bestDist*.75))),bonus=r5(pay*.25);
  return {
   id:'c_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
   type:'cargo',map:jobMapKey(),diff,pay,bonus,
@@ -3301,7 +3331,7 @@ function makeWreckContract(used){
  const tier=pick.w.tier||0,diff=tier>=2?3:tier===1?2:1;
  const dist=Math.hypot(pick.w.x-YARD.x,pick.w.z-YARD.z);
  const tName=tier>=2?'Red Trail':tier===1?'Amber Trail':'Roadside';
- const pay=r5(140+tier*110+dist*.45);
+ const pay=Math.max([0,180,380,650][diff],Math.min([0,450,800,1200][diff],r5([0,240,480,780][diff]+dist*.65)));
  return {
   id:'w_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
   type:'wreck',map:jobMapKey(),diff,pay,bonus:0,
@@ -3339,7 +3369,7 @@ function makeBountyContract(used){
  used.add('b_'+x[0]);
  const often=x[2],diff=often<=1.4?3:often<=3?2:1;
  const need=diff===3?1:diff===2?(1+(Math.random()*2|0)):(2+(Math.random()*2|0));
- const pay=r5(x[1]*need*2.6+diff*55+40);
+ const pay=Math.max([0,180,360,650][diff],Math.min([0,450,760,1200][diff],r5(x[1]*need*2.4+diff*185)));
  const spot=fish?{x:Math.round(SHACK.x),z:Math.round(SHACK.z),label:'Fishing shack'}:{...huntZoneFor(x[0]),label:'Hunting ground'};
  return {
   id:'b_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
@@ -3377,7 +3407,7 @@ function makeExpeditionContract(used,preferBoat){
  const dist=Math.hypot(target.x-CABIN.x,target.z-CABIN.z);
  const diff=isBoat?(dist>240?3:2):(dist>260||target.h>=11?3:dist>140?2:1);
  const timeLimit=Math.max(70,Math.min(240,Math.round(dist*.55+40)));
- const pay=r5(95+dist*.48+diff*35),bonus=r5(pay*.45);
+ const pay=Math.max([0,180,380,650][diff],Math.min([0,450,780,1200][diff],r5([0,195,420,690][diff]+dist*.7))),bonus=r5(pay*.35);
  return {
   id:'e_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
   type:'expedition',map:jobMapKey(),diff,pay,bonus,isBoat,
@@ -4206,14 +4236,14 @@ const roofCats=()=>{const cats=BASECATS(),list=cats.find(c=>c[0]==='Roof gear')[
 const TIERS={engine:['Engine',['tuned','v8','v8']],trans:['Transmission',[]],susp:['Suspension',['lift','travel','travel']],tyre:['Tires',[]],gear:['Drivetrain',['lowrange','lockers','lockers']]};
 const tierOf=k=>Math.max(G.tier?.[k]||0,k==='tyre'?(has('bigtyres')?2:has('mudtyres')?1:0):TIERS[k][1].indexOf(G.fit[k])+1);
 const tierOpts=k=>['Stock','Stage 1','Stage 2','Stage 3 Heavy Duty'].map((n,i)=>{const t=tierOf(k),locked=i>t+1;
- return{name:(locked?'🔒 ':'')+n,locked,price:i>t?[0,250,600,1100][i]:0,on:()=>i===tierOf(k),put:()=>{if(i!==t+1)return;(G.tier??={})[k]=i;
+ return{name:(locked?'🔒 ':'')+n,locked,price:i>t?[0,350,950,2200][i]:0,on:()=>i===tierOf(k),put:()=>{if(i!==t+1)return;(G.tier??={})[k]=i;
   if(k==='tyre'){if(i<3)buy(i===1?'mudtyres':'bigtyres');}else{const id=TIERS[k][1][i-1];if(id){buy(id);G.fit[k]=id;}}}};});
 const TABS=['Performance','Wheels & Suspension','Body & Paint','Roof & Gear','Trailers'];
 const tabOf=l=>['Engine','Transmission','Drivetrain','Intake'].includes(l)?0:['Tires','Suspension','Suspension height','Tyre style','Wheels','Wheel style'].includes(l)?1:l==='Trailer'?4:['Roof gear','Roof lights','Exhaust','Spare wheel','Flag','Tyres and gear'].includes(l)?3:2;
 const CATS=()=>[...Object.entries(TIERS).map(([k,v])=>[v[0],tierOpts(k)]),
  ...roofCats().filter(c=>!['Wheel size','Engine','Suspension','Drivetrain'].includes(c[0])).map(c=>c[0]==='Tyres and gear'?['Tyres and gear',c[1].filter(o=>!/tyres/i.test(o.name))]:c)]
  .sort((a,b)=>tabOf(a[0])-tabOf(b[0]));
-let open=false,ci=0,oi=0,angle=.8,dragX=null;
+let open=false,ci=0,oi=0,angle=-Math.PI/2,dragX=null;
 const ui=document.createElement('div');ui.id='shopui';ui.hidden=true;document.body.appendChild(ui);
 const go=document.createElement('button');go.className='ui';go.id='shopbtn';go.textContent='Garage';go.hidden=true;document.body.appendChild(go);
 let preview;
@@ -4224,7 +4254,7 @@ function show(){const cats=CATS(),[label,opts]=cats[ci],o=opts[oi];const k=keep(
  const row_=ui.querySelector('.chips'),sel=row_&&row_.querySelector('.sel');if(sel)row_.scrollLeft=sel.offsetLeft-row_.clientWidth/2+sel.clientWidth/2;}
 ui.onchange=e=>{ci=+e.target.value;oi=firstOn();show();};
 const firstOn=()=>Math.max(0,CATS()[ci][1].findIndex(o=>o.on()));
-const enter=()=>{open=true;$('menu').hidden=true;document.body.classList.add('scoped');ui.hidden=false;for(const k in keys)keys[k]=false;stickX=stickY=0;car.v=car.vx=car.vz=0;oi=firstOn();show();};
+const enter=()=>{open=true;angle=-Math.PI/2;$('menu').hidden=true;document.body.classList.add('scoped');ui.hidden=false;for(const k in keys)keys[k]=false;stickX=stickY=0;car.v=car.vx=car.vz=0;oi=firstOn();show();};
 const leave=()=>{open=false;ui.hidden=true;document.body.classList.remove('scoped');dress();hud();snap=true;};
 go.onclick=enter;
 /* garage extras: sell the load, build from materials, ratings */
@@ -4250,7 +4280,7 @@ ui.onclick=e=>{const d=e.target.dataset,cats=CATS();if(d.x)return leave();
  else if(d.o){const n=cats[ci][1].length;oi=(oi+ +d.o+n)%n;}
  else if(d.buy){const o=cats[ci][1][oi];if(o.locked){toast('Buy the stage before it first.');return;}if(G.cash<o.price)return;if(o.ok&&!o.ok()){toast('Unload first: that would not hold your supplies.');return;}G.cash-=o.price;o.put();save();hud();}else return;show();};
 addEventListener('pointerdown',e=>{if(open&&!ui.contains(e.target))dragX=e.clientX;});addEventListener('pointerup',()=>dragX=null);
-addEventListener('pointermove',e=>{if(open&&dragX!==null){angle-=(e.clientX-dragX)*.012;dragX=e.clientX;}});
+addEventListener('pointermove',e=>{if(open&&dragX!==null){angle=Math.max(-Math.PI*.88,Math.min(-Math.PI*.12,angle-(e.clientX-dragX)*.012));dragX=e.clientX;}});
 const driveW=drive;drive=function(dt){if(!open)driveW(dt);};
 const tickW=tick;tick=function(dt){tickW(dt);go.hidden=open||!atYard()||(onFoot?!close(YARD,18):Math.abs(car.v)>2);};
 const draw=R.render.bind(R);R.render=(s,c)=>{if(open){const p=truck.position,w=innerWidth,h=innerHeight,side=w>h,bar=$('top').getBoundingClientRect(),top=Math.max(0,bar.bottom);
@@ -4258,7 +4288,10 @@ const draw=R.render.bind(R);R.render=(s,c)=>{if(open){const p=truck.position,w=i
  const freeW=side?w-ui.offsetWidth-16:w,freeH=Math.max(120,side?h-top:h-top-ui.offsetHeight-10),ppu=Math.min(freeW/(preview?13:8),freeH/6.5);
  const d=Math.max(11,Math.min(30,h/(2*Math.tan(c.fov*Math.PI/360)*ppu)));
  rig.visible=!!preview;if(preview){const L=(G.truck==='hauler'?4.2:2.8)+(preview==='trail3'?3.8:3.3),x=p.x-Math.sin(car.a)*L,z=p.z-Math.cos(car.a)*L;rig.position.set(x,height(x,z),z);rig.rotation.y=car.a;}
- c.position.set(p.x+Math.sin(angle)*d*.8,p.y+1.2+d*.6,p.z+Math.cos(angle)*d*.8);c.lookAt(p.x,p.y+1.2,p.z);
+ /* keep camera out in front of the open west-facing service bay, below the 5.2m steel front truss */
+ const gd=Math.max(10.5,Math.min(18.5,d*.85)),ang=Math.max(-Math.PI*.88,Math.min(-Math.PI*.12,angle));
+ const cx=p.x+Math.sin(ang)*gd,cz=p.z+Math.cos(ang)*gd,cy=Math.max(ground(cx,cz)+1.4,p.y+Math.min(3.9,Math.max(2.1,d*.22)));
+ c.position.set(cx,cy,cz);c.lookAt(p.x,p.y+1.45,p.z);
  c.setViewOffset(w,h,side?(ui.offsetWidth+8)/2:0,side?-top/2:(ui.offsetHeight+10-top)/2,w,h);}
  else if(c.view&&c.view.enabled)c.clearViewOffset();draw(s,c);};
 dress();}
@@ -4424,11 +4457,12 @@ $('bag').addEventListener('click',e=>{const i=e.target.dataset.eat;if(i){eat(i);
 /* hunger and energy — compact DayZ-style vertical-fill status icons */
 {const bar=document.createElement('div');bar.id='needs';$('load').after(bar);
 const css=document.createElement('style');css.textContent=`
-#needs{display:flex;align-items:center;gap:6px;padding:1px 0;background:none}
-#needs .vt{position:relative;width:30px;height:30px;border-radius:8px;background:rgba(14,24,18,.78);border:1.5px solid rgba(243,239,221,.3);box-shadow:0 2px 6px rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
-#needs .vt svg{width:20px;height:20px;display:block}
-#needs .vt.low{border-color:#ff3b30;animation:vitalPulse .85s ease-in-out infinite}
-#needs .vbuff{background:rgba(14,24,18,.8);border:1px solid rgba(232,168,76,.6);color:#ffd24a;font-size:10px;font-weight:700;border-radius:999px;padding:2px 6px;white-space:nowrap}
+#needs{display:flex;align-items:center;gap:5px;padding:0;background:none}
+#needs .vt{position:relative;width:28px;height:28px;border-radius:7px;background:rgba(12,22,16,.8);border:1.5px solid rgba(243,239,221,.34);box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);overflow:hidden}
+#needs .vt svg{width:19px;height:19px;display:block}
+#needs .vt clipPath rect{transition:y .22s ease,height .22s ease}
+#needs .vt.low{border-color:#ff3b30;background:rgba(58,14,14,.85);animation:vitalPulse .85s ease-in-out infinite}
+#needs .vbuff{background:rgba(14,24,18,.82);border:1px solid rgba(232,168,76,.6);color:#ffd24a;font-size:9.5px;font-weight:700;border-radius:999px;padding:2px 6px;white-space:nowrap}
 `;document.head.appendChild(css);
 const HP_D='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z';
 const FD_D='M15.2 3c-2.9 0-5.2 2.2-5.4 5-.1 1-.6 2-1.3 2.7l-1.6 1.6L9.7 15l1.6-1.6c.7-.7 1.7-1.2 2.7-1.3 2.8-.2 5-2.5 5-5.4C19 4.5 17.3 3 15.2 3zM7.6 12.9l-2.3 2.3a1.6 1.6 0 0 0-2.2 2.2c.2.2.4.3.7.4.1.3.2.5.4.7a1.6 1.6 0 0 0 2.2-2.2l2.3-2.3z';
@@ -4966,12 +5000,13 @@ const pick=n=>{slot=n;look={...(read(n)?.char||charFor(n))};};
 function keepLook(){if(SAVE===key(slot)&&G.own)G.char={...look};
  try{const d=stored(key(slot));if(d&&d.own){d.char=look;localStorage.setItem(key(slot),JSON.stringify(d));}
   localStorage.setItem(KEY+slot,JSON.stringify(look));}catch(e){toast('Could not save the character.');}}
-function open(){pane.hidden=false;spun=false;turn=.5;pick(+(SAVE.match(/\d$/)?.[0]||1));
+function open(){pane.hidden=false;spun=true;turn=0;pick(+(SAVE.match(/\d$/)?.[0]||1));
  if(!view){view=new THREE.WebGLRenderer({canvas:el,antialias:true,alpha:true});scene2=new THREE.Scene();cam2=new THREE.PerspectiveCamera(32,1,.1,50);cam2.position.set(0,1.25,5.8);cam2.lookAt(0,1.05,0);scene2.add(new THREE.HemisphereLight(0xffffff,0x445544,1.1));const d=new THREE.DirectionalLight(0xffffff,.5);d.position.set(2,4,3);scene2.add(d);}
  fit();rows();rebuild();spin();}
 pane.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.done){pane.hidden=true;apply();return;}
  if(d.slot)pick(+d.slot);else{const k=d.k2||d.sw,n=OPT[k][1].length;look[k]=d.sw?+d.i:(val(look,k)+ +d.d+n)%n;keepLook();}
  rows();rebuild();};
+window._PH_OPEN_CHAR=open;
 const go_=document.createElement('button');go_.id='charbtn';go_.textContent='Customise character';go_.hidden=true;go_.onclick=open;$('slots').before(go_);}
 /* ===== 4-PLAYER ONLINE CO-OP ADD-ON (PeerJS Host/Client, keeps all single-player systems untouched) ===== */
 {
@@ -6789,9 +6824,9 @@ addEventListener('pointermove',e=>{if(e.pointerId!==id)return;camYaw-=(e.clientX
 for(const n of ['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerId===id)id=null;});
 const moves=$('moves'),stack=$('prompts');let auto=false;
 const tickH=tick;tick=function(dt){tickH(dt);
- const push=onFoot&&!crouched&&stickY<0&&Math.hypot(stickX,stickY)>.8;if(push){running=true;auto=true;}else if(auto){running=false;auto=false;}
+ const push=onFoot&&!crouched&&stickY<0&&Math.hypot(stickX,stickY)>.75;if(push){running=true;auto=true;}else if(auto){running=false;auto=false;}
  if($('build').textContent==='Cabin')$('build').textContent='Build';
- side.style.top=mini.getBoundingClientRect().bottom+6+'px';
+ side.style.top=mini.getBoundingClientRect().bottom+5+'px';
  const above=el=>{const r=el.getBoundingClientRect();return r.height?innerHeight-r.top+8:0;};
  const base=above($('pedal'))||16;moves.style.bottom=base+'px';stack.style.bottom=(above(moves)||base)+'px';};}
 /* one Build button: base building, styled like the rest, not shown on the 3D map */
@@ -7043,11 +7078,13 @@ const thumbs=[
 maps.querySelectorAll('button').forEach((b,i)=>b.querySelector('svg').outerHTML=`<svg viewBox="0 0 120 60" aria-hidden="true">${thumbs[i]}</svg>`);
 const tabs=el('div','stabs'),play=el('div','splay'),guide=el('div','sguide'),row=el('div','srow');
 tabs.setAttribute('role','tablist');
-tabs.innerHTML='<button role="tab" data-tab="0" aria-selected="true">Play</button><button role="tab" data-tab="1" aria-selected="false">Journal &amp; Guide</button>';
+tabs.innerHTML='<button role="tab" data-tab="0" aria-selected="true">Start</button><button role="tab" data-tab="1" aria-selected="false">Journal &amp; Guide</button>';
 guide.hidden=true;
 const [hMap,hSave,hJournal]=[note,...[...box0.children].filter(e=>e.tagName==='H2'&&e!==note)];
+const playNow=el('button','playnow');playNow.type='button';playNow.onclick=()=>loadSlot(selSlot);
 row.append($('mpbtn'));
-play.append(hMap,maps,hSave,row,$('slots'));
+play.append(playNow,hMap,maps,hSave,row,$('slots'));
+syncPlayBtn();
 const tips=el('div','stips');
 tips.innerHTML=`<h2>How to play</h2>
 <p><b>Drive:</b> on-screen stick with Drive and Reverse, or arrow keys / WASD.</p>
@@ -7072,10 +7109,13 @@ body:has(#start:not([hidden]))>:not(${keep}),body.peek>:not(${keep},#mapctl){vis
 #start #stabs button{min-height:40px;border-radius:99px}
 #start #stabs button[aria-selected=true]{background:#e8a84c;color:#1b1408;font-weight:700}
 #splay,#sguide{display:grid;gap:7px}#splay[hidden],#sguide[hidden]{display:none}
+#start #playnow{min-height:50px;width:100%;background:#e8a84c;color:#1b1408;border:2px solid #fbe7bd;border-radius:10px;font-size:17px;font-weight:800;letter-spacing:.02em;cursor:pointer}
+#start #playnow:active{transform:scale(.985)}
 #start h2{margin:2px 0 0;font-size:13px}
 #maps{gap:6px;font-size:11px}#maps span{padding:4px 2px;line-height:1.2;min-height:35px;display:grid;place-items:center}
 #start #srow button{margin:0;width:100%;font-size:13px;padding:6px}
 #slots{gap:6px}#start .slot button{font-size:13px;line-height:1.3;padding:5px 10px}
+#start .slot button.on{border:2px solid #e8a84c;background:rgba(46,74,52,.98)}
 #navgrid #hbtn,#navgrid #bookbtn{font-size:13px}
 #stips p{margin:0 0 6px;font-size:13px;line-height:1.4}`;}
 /* ===== save backup and fishing layout ===== */
@@ -7105,13 +7145,15 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
 {
   const css = document.createElement('style');
   css.textContent = `
-    #jobpill{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:4;background:rgba(14,24,18,.78);backdrop-filter:blur(6px);border:1.5px solid rgba(255,210,74,.78);border-radius:999px;padding:4px 6px 4px 12px;display:flex;align-items:center;gap:8px;max-width:min(360px,calc(100vw - 240px));box-shadow:0 2px 10px rgba(0,0,0,.38);font-size:11px;line-height:1.2}
+    #jobpill{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:4;background:rgba(12,22,16,.76);backdrop-filter:blur(6px);border:1.5px solid rgba(255,210,74,.78);border-radius:999px;padding:3px 5px 3px 11px;display:flex;align-items:center;gap:6px;max-width:min(380px,calc(100vw - 256px));box-shadow:0 2px 10px rgba(0,0,0,.38);font-size:10.5px;line-height:1.18}
     #jobpill[hidden]{display:none!important}
-    #jobpill .jp-body{display:flex;flex-direction:column;min-width:0;text-align:center}
-    #jobpill b{color:#ffd24a;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    #jobpill .jmeta{color:#e6efe2;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;font-weight:600;opacity:.92}
-    #jobpill button{flex:0 0 auto;width:22px;height:22px;min-height:22px;padding:0;border-radius:50%;background:rgba(255,210,74,.16);border:1px solid rgba(255,210,74,.55);color:#ffd24a;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center}
-    @media (max-width:600px){#jobpill{left:calc(10px + env(safe-area-inset-left,0px));right:calc(96px + env(safe-area-inset-right,0px));top:calc(106px + env(safe-area-inset-top,0px));transform:none;margin:0 auto;width:fit-content;max-width:calc(100vw - 108px);border-radius:12px;padding:4px 6px 4px 10px}}
+    #jobpill .jp-body{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 5px;min-width:0;text-align:center}
+    #jobpill b{color:#ffd24a;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+    #jobpill .jmeta{color:#e6efe2;font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;font-weight:600;opacity:.92}
+    @media (min-width:601px){#jobpill .jmeta::before{content:'• ';opacity:.7}}
+    #jobpill button{flex:0 0 auto;width:20px;height:20px;min-height:20px;padding:0;border-radius:50%;background:rgba(255,210,74,.16);border:1px solid rgba(255,210,74,.55);color:#ffd24a;font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center}
+    @media (max-width:600px){#jobpill{left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));width:fit-content;max-width:min(240px,calc(100vw - 224px));border-radius:12px;padding:3px 4px 3px 9px;gap:5px}#jobpill .jp-body{flex-direction:column;align-items:center;gap:1px}}
+    @media (max-width:390px){#jobpill{max-width:calc(100vw - 216px)}}
   `;
   document.head.appendChild(css);
 
@@ -7184,6 +7226,7 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     const j = window._PH_JOBS?.activeJob?.();
     const show = !!(j && playing && !over && !scoped && $('menu').hidden && $('bag').hidden);
     pill.hidden = !show;
+    document.body.classList.toggle('hasjob', show);
     wpGroup.visible = !!(j && playing);
 
     if (!j) { lastHud = ''; return; }
@@ -7210,7 +7253,7 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     if (show) {
       const dist = Math.round(Math.hypot(me().x - wx, me().z - wz));
       const tTxt = j.title + (j.type === 'bounty' ? ` (${j.prog || 0}/${j.need})` : '');
-      const mTxt = dist + 'm • $' + j.pay
+      const mTxt = (dist + 'm • $' + j.pay)
         + (j.type === 'expedition' ? (j.rem > 0 ? ' • ' + Math.floor(Math.ceil(j.rem) / 60) + ':' + String(Math.ceil(j.rem) % 60).padStart(2, '0') : ' • No bonus') : '')
         + (j.type === 'cargo' && G.fit?.trailer ? ' • +25%' : '');
       const key = tTxt + '|' + mTxt;
@@ -7461,11 +7504,21 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     }
   };
   clearZone(CABIN.x - 5, CABIN.z - 4, 9.5);
-  clearZone(YARD.x, YARD.z, 11.5);
+  clearZone(YARD.x + 2, YARD.z, 16.5);
   clearZone(SHACK.x, SHACK.z, 7.5);
   clearZone(YARD.x - 21, YARD.z, 26);
   clearZone(GUN_STORE.x, GUN_STORE.z, 10.5);
   clearZone(GEN_STORE.x, GEN_STORE.z, 10.5);
+  /* clear footprints for decorative frontier town square perimeter buildings & props */
+  clearZone(YARD.x - 16, YARD.z - 25, 8.5);
+  clearZone(YARD.x - 16, YARD.z + 25, 10.0);
+  clearZone(YARD.x - 48, YARD.z - 24, 6.5);
+  clearZone(GUN_STORE.x + 6.8, GUN_STORE.z + 5.8, 4.0);
+  clearZone(GEN_STORE.x + 6.8, GEN_STORE.z - 5.8, 4.0);
+  const BARBER = { x: YARD.x - 62, z: YARD.z - 18, face: 0 };
+  const BANK = { x: YARD.x - 50, z: YARD.z + 26, face: Math.PI };
+  clearZone(BARBER.x, BARBER.z, 9.5);
+  clearZone(BANK.x, BANK.z, 10.5);
 
   /* Shared central dirt plaza pad inside the U-shaped frontier town square */
   const addDirtPad = (x, z, w, d, rot = 0) => {
@@ -7590,26 +7643,268 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     }
   }
 
-  /* --- 3. Upgrade Garage (YARD) with biome-styled open drive-in service bay + drop-off zone (facing west into plaza) --- */
+  /* --- 3. Upgraded Mechanic's Garage (YARD): wide 13m x 9m x 5.2m open-front timber-and-steel service bay facing west into plaza --- */
   {
     const gy = ground(YARD.x, YARD.z), gg = new THREE.Group();
     gg.position.set(YARD.x, gy, YARD.z); gg.rotation.y = -Math.PI / 2; scene.add(gg);
-    /* Open drive-in canopy bay beside the existing yard shed */
-    for (const x of [-4.2, 4.2]) for (const z of [-6.0, 1.5]) box(0.32, 4.0, 0.32, BIOME.post, x, 2.0, z, gg);
-    box(9.2, 0.38, 8.2, BIOME.roof, 0, 4.15, -2.25, gg);
-    if (BIOME.snowCap) box(9.4, 0.25, 8.4, 0xedf4fa, 0, 4.46, -2.25, gg);
-    const gSign = new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.15, 0.24), mkSignTex("MECHANIC'S BAY", BIOME.signBg, '#9e4b14', 'REPAIRS & SALVAGE'));
-    gSign.position.set(0, 4.75, 1.85); gg.add(gSign);
-    addLantern(gg, -3.5, 3.7, 1.2, 0xffdf88, true, YARD.x - 1.2, YARD.z - 3.5, gy);
-    addLantern(gg, 3.5, 3.7, 1.2, 0xffdf88, false);
-    /* Bright striped Wreck / Barn-Find Restoration Drop-Off pad */
-    const pad = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 6.5), new THREE.MeshLambertMaterial({ color: 0x3b3d3e, polygonOffset: true, polygonOffsetFactor: -1 }));
-    pad.rotation.x = -Math.PI / 2; pad.position.set(0, 0.08, -2.2); gg.add(pad);
-    for (const sx of [-4.0, 4.0]) box(0.28, 0.09, 6.5, 0xffc542, sx, 0.09, -2.2, gg);
-    box(8.2, 0.09, 0.28, 0xffc542, 0, 0.09, 0.9, gg);
-    /* Overhead repair hoist beam + red tool chest */
-    box(0.28, 0.38, 6.2, 0xd49b12, -2.2, 3.6, -2.2, gg);
-    box(1.5, 1.1, 0.7, 0xb83028, 3.1, 0.6, -4.8, gg);
+    const STEEL = 0x3a3f44, WAIN = 0x444a50, FOOT = 0x7d807e;
+    /* Concrete service slab & hazard-yellow drive-in lane markings */
+    const pad = new THREE.Mesh(new THREE.PlaneGeometry(12.6, 8.8), new THREE.MeshLambertMaterial({ color: 0x3d4042, polygonOffset: true, polygonOffsetFactor: -1 }));
+    pad.rotation.x = -Math.PI / 2; pad.position.set(0, 0.08, -2.5); gg.add(pad);
+    for (const sx of [-5.8, 5.8]) box(0.26, 0.09, 8.4, 0xffc542, sx, 0.09, -2.5, gg);
+    box(11.86, 0.09, 0.26, 0xffc542, 0, 0.09, 1.55, gg);
+    box(4.4, 0.09, 5.2, 0x26282a, 0, 0.09, -2.6, gg);
+    /* Concrete pier footings + dark-steel I-beam columns (open front span 12.2m clear) */
+    for (const cx of [-6.3, 6.3]) {
+      for (const cz of [-6.8, -2.4, 1.8]) {
+        box(0.68, 0.72, 0.68, FOOT, cx, 0.36, cz, gg);
+        box(0.36, 5.2, 0.36, STEEL, cx, 2.6, cz, gg);
+      }
+      /* Warm timber knee braces & upper header beam */
+      box(0.26, 0.26, 8.8, BIOME.post, cx, 4.95, -2.5, gg);
+      const kb1 = box(0.2, 1.25, 0.2, BIOME.post, cx, 4.35, 1.15, gg); kb1.rotation.x = 0.78;
+      const kb2 = box(0.2, 1.25, 0.2, BIOME.post, cx, 4.35, -1.75, gg); kb2.rotation.x = -0.78;
+    }
+    /* Front steel truss header beam + decorative vertical web struts */
+    box(13.2, 0.42, 0.44, STEEL, 0, 5.05, 1.8, gg);
+    box(13.0, 0.16, 0.22, BIOME.post, 0, 4.65, 1.8, gg);
+    for (let tx = -5; tx <= 5; tx += 2.5) box(0.14, 0.42, 0.14, STEEL, tx, 4.86, 1.8, gg);
+    /* Full rear wall with corrugated steel wainscoting & two warm shop windows */
+    box(13.0, 5.0, 0.35, BIOME.wall, 0, 2.5, -7.0, gg);
+    box(13.1, 1.65, 0.42, WAIN, 0, 0.85, -7.0, gg);
+    for (const wx of [-3.4, 3.4]) {
+      box(2.3, 1.35, 0.18, BIOME.trim, wx, 2.85, -6.78, gg);
+      box(1.95, 1.0, 0.22, 0xffe9aa, wx, 2.85, -6.76, gg);
+    }
+    /* Partial rear-half side wing walls (front half open on 3 sides for zero camera clipping!) */
+    for (const cx of [-6.3, 6.3]) {
+      box(0.34, 5.0, 3.8, BIOME.wall2, cx, 2.5, -5.1, gg);
+      box(0.42, 1.55, 3.85, WAIN, cx, 0.8, -5.1, gg);
+    }
+    /* Pitched timber-and-steel roof + ridge cap (+ snow cap in Frostbite Ridge) */
+    const rL = box(14.2, 0.3, 5.55, BIOME.roof, 0, 5.58, -5.0, gg); rL.rotation.x = -0.18;
+    const rR = box(14.2, 0.3, 5.55, BIOME.roof, 0, 5.58, 0.0, gg); rR.rotation.x = 0.18;
+    box(14.3, 0.36, 0.65, STEEL, 0, 6.08, -2.5, gg);
+    if (BIOME.snowCap) {
+      const sL = box(14.3, 0.2, 5.5, 0xedf4fa, 0, 5.79, -5.0, gg); sL.rotation.x = -0.18;
+      const sR = box(14.3, 0.2, 5.5, 0xedf4fa, 0, 5.79, 0.0, gg); sR.rotation.x = 0.18;
+    }
+    /* Fascia sign above the wide front truss */
+    const gSign = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.25, 0.24), mkSignTex("MECHANIC'S BAY", BIOME.signBg, '#9e4b14', 'REPAIRS & SALVAGE'));
+    gSign.position.set(0, 5.88, 2.12); gg.add(gSign);
+    addLantern(gg, -5.2, 4.5, 1.5, 0xffdf88, true, YARD.x - 1.5, YARD.z - 5.2, gy);
+    addLantern(gg, 5.2, 4.5, 1.5, 0xffdf88, false);
+    /* High overhead gantry hoist beam + workshop props along rear wall */
+    box(0.28, 0.38, 7.6, 0xd49b12, -2.4, 4.55, -2.5, gg);
+    box(1.75, 1.25, 0.78, 0xb83028, 4.4, 0.66, -6.0, gg);
+    box(1.8, 0.1, 0.82, 0x26292c, 4.4, 1.3, -6.0, gg);
+    /* Workbench & vise */
+    box(3.4, 0.95, 0.88, BIOME.post, -0.2, 0.5, -6.05, gg);
+    box(3.6, 0.12, 0.98, 0x7c5c3d, -0.2, 1.0, -6.05, gg);
+    box(0.32, 0.28, 0.32, STEEL, 0.9, 1.18, -5.9, gg);
+    /* Spare tire stack & oil drums */
+    for (let i = 0; i < 3; i++) cyl(0.46, 0.46, 0.32, 10, 0x202220, -4.6, 0.22 + i * 0.33, -5.9, gg);
+    cyl(0.38, 0.38, 1.08, 10, 0x2b557c, -5.5, 0.58, -5.4, gg);
+    cyl(0.38, 0.38, 1.08, 10, 0x9c3824, 5.5, 0.58, -5.4, gg);
+    /* Colliders strictly along rear wall and rear-half side wing walls */
+    const toW = (lx, lz) => [YARD.x - lz, YARD.z + lx];
+    for (const lx of [-5.2, -2.6, 0, 2.6, 5.2]) { const [wx, wz] = toW(lx, -7.0); solids.push({ x: wx, z: wz, r: 0.78 }); }
+    for (const lx of [-6.3, 6.3]) for (const lz of [-5.8, -4.0]) { const [wx, wz] = toW(lx, lz); solids.push({ x: wx, z: wz, r: 0.65 }); }
+  }
+
+  /* --- 3b. Decorative Frontier Town Square Buildings & Props --- */
+  /* Timber Sheriff's Post (north-east edge of square facing south) */
+  {
+    const SX = YARD.x - 16, SZ = YARD.z - 25, sy = ground(SX, SZ), sg = new THREE.Group();
+    sg.position.set(SX, sy, SZ); scene.add(sg);
+    box(7.4, 0.28, 6.8, BIOME.deck, 0, 0.14, 0.8, sg);
+    box(6.8, 0.36, 4.8, BIOME.base, 0, 0.18, -0.2, sg);
+    box(6.8, 3.4, 4.6, 0x7a573a, 0, 1.9, -0.2, sg);
+    for (const cx of [-3.42, 3.42]) box(0.24, 3.45, 4.66, BIOME.post, cx, 1.9, -0.2, sg);
+    /* Porch posts & awning */
+    for (const px of [-3.1, 3.1]) box(0.22, 2.85, 0.22, BIOME.post, px, 1.62, 3.85, sg);
+    const sAwn = box(7.4, 0.2, 2.3, BIOME.awning, 0, 3.02, 3.0, sg); sAwn.rotation.x = 0.16;
+    /* Door, warm window, barred cell window & gold star emblem */
+    box(1.25, 2.2, 0.16, 0x3b2819, -0.4, 1.38, 2.12, sg);
+    box(1.5, 1.15, 0.16, 0xffe6a6, 1.65, 1.78, 2.12, sg);
+    box(1.2, 1.0, 0.16, 0x26292c, -2.05, 1.9, 2.12, sg);
+    for (let bx = -2.42; bx <= -1.68; bx += 0.24) box(0.06, 1.0, 0.22, 0x626669, bx, 1.9, 2.14, sg);
+    const star = cyl(0.32, 0.32, 0.08, 6, 0xe8bc45, -0.4, 2.72, 2.18, sg); star.rotation.x = Math.PI / 2;
+    /* Sloped roof + snow cap + sign + lantern */
+    box(7.8, 0.35, 5.6, BIOME.roof, 0, 3.72, -0.1, sg);
+    box(6.4, 0.45, 4.2, BIOME.roof, 0, 4.1, -0.1, sg);
+    if (BIOME.snowCap) box(7.9, 0.24, 5.7, 0xedf4fa, 0, 4.35, -0.1, sg);
+    const shSign = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.0, 0.2), mkSignTex('SHERIFF', BIOME.signBg, '#8c6b1c', 'PINE HOLLOW POST'));
+    shSign.position.set(0, 3.68, 4.02); sg.add(shSign);
+    addLantern(sg, -1.6, 2.72, 3.75, 0xffd27a, false);
+    for (const lx of [-2.4, 0, 2.4]) solids.push({ x: SX + lx, z: SZ - 0.2, r: 1.9 });
+  }
+  /* Red Feed & Seed Barn (south-east edge of square facing north) */
+  {
+    const BX = YARD.x - 16, BZ = YARD.z + 25, by = ground(BX, BZ), bg = new THREE.Group();
+    bg.position.set(BX, by, BZ); bg.rotation.y = Math.PI; scene.add(bg);
+    const BARN = 0x8f2d24, TRIM = 0xefe8d8;
+    box(9.6, 0.38, 7.6, BIOME.base, 0, 0.19, 0, bg);
+    box(9.2, 4.4, 7.2, BARN, 0, 2.55, 0, bg);
+    /* White corner trim & double sliding barn doors with X-bracing */
+    for (const cx of [-4.6, 4.6]) for (const cz of [-3.6, 3.6]) box(0.28, 4.5, 0.28, TRIM, cx, 2.55, cz, bg);
+    box(3.8, 3.2, 0.18, TRIM, 0, 1.9, 3.62, bg);
+    box(3.5, 3.0, 0.22, 0x73231c, 0, 1.9, 3.63, bg);
+    box(0.16, 3.2, 0.26, TRIM, 0, 1.9, 3.66, bg);
+    for (const dx of [-0.9, 0.9]) {
+      const x1 = box(0.14, 2.55, 0.26, TRIM, dx, 1.9, 3.66, bg); x1.rotation.z = 0.56;
+      const x2 = box(0.14, 2.55, 0.26, TRIM, dx, 1.9, 3.66, bg); x2.rotation.z = -0.56;
+    }
+    /* Hayloft hatch & beam */
+    box(1.7, 1.45, 0.2, TRIM, 0, 4.25, 3.62, bg);
+    box(1.4, 1.15, 0.24, 0x2a1f16, 0, 4.25, 3.63, bg);
+    box(0.22, 0.22, 1.35, BIOME.post, 0, 5.25, 4.05, bg);
+    /* Gambrel-style stepped roof + snow cap + sign */
+    box(10.0, 0.35, 8.0, BIOME.roof, 0, 4.9, 0, bg);
+    box(7.8, 0.85, 7.9, BIOME.roof, 0, 5.45, 0, bg);
+    box(4.8, 0.72, 7.85, BIOME.roof, 0, 6.18, 0, bg);
+    if (BIOME.snowCap) box(10.1, 0.24, 8.1, 0xedf4fa, 0, 6.62, 0, bg);
+    const bSign = new THREE.Mesh(new THREE.BoxGeometry(5.0, 1.05, 0.22), mkSignTex('FEED & SEED', TRIM, '#8f2d24', 'GRAIN & HAY'));
+    bSign.position.set(0, 5.15, 3.92); bg.add(bSign);
+    /* Golden hay bales & grain barrels outside */
+    for (const [hx, hy, hz] of [[-3.1, 0.55, 4.35], [-2.05, 0.55, 4.35], [-2.58, 1.25, 4.35]]) box(1.0, 0.68, 0.72, 0xd6b24c, hx, hy, hz, bg);
+    for (const bx of [2.8, 3.6]) cyl(0.42, 0.42, 0.96, 8, 0x7a502c, bx, 0.5, 4.3, bg);
+    addLantern(bg, 2.35, 3.35, 3.85, 0xffd27a, false);
+    for (const lx of [-3.2, 0, 3.2]) for (const lz of [-1.8, 1.8]) solids.push({ x: BX - lx, z: BZ - lz, r: 1.9 });
+  }
+  /* Wooden Water Tower (north-west landmark corner of town square) */
+  {
+    const WX = YARD.x - 48, WZ = YARD.z - 24, wy = ground(WX, WZ), wg = new THREE.Group();
+    wg.position.set(WX, wy, WZ); scene.add(wg);
+    for (const lx of [-1.75, 1.75]) for (const lz of [-1.75, 1.75]) {
+      box(0.62, 0.42, 0.62, 0x7d807e, lx, 0.21, lz, wg);
+      box(0.32, 6.2, 0.32, 0x5c3f26, lx, 3.25, lz, wg);
+    }
+    /* Cross-bracing tiers */
+    for (const ty of [2.0, 4.2]) {
+      box(3.8, 0.16, 0.16, 0x5c3f26, 0, ty, 1.75, wg);
+      box(3.8, 0.16, 0.16, 0x5c3f26, 0, ty, -1.75, wg);
+      box(0.16, 0.16, 3.8, 0x5c3f26, 1.75, ty, 0, wg);
+      box(0.16, 0.16, 3.8, 0x5c3f26, -1.75, ty, 0, wg);
+    }
+    /* Plank deck, cedar-stave tank, iron hoops, spout & conical shingle roof */
+    box(5.0, 0.28, 5.0, BIOME.deck, 0, 6.3, 0, wg);
+    cyl(2.25, 2.35, 3.6, 12, 0x7a5434, 0, 8.22, 0, wg);
+    for (const hy of [7.15, 8.25, 9.35]) cyl(2.38, 2.38, 0.12, 12, 0x34383b, 0, hy, 0, wg);
+    const roofM = new THREE.Mesh(new THREE.ConeGeometry(2.7, 1.55, 12), mat(BIOME.roof));
+    roofM.position.set(0, 10.75, 0); roofM.castShadow = true; wg.add(roofM);
+    if (BIOME.snowCap) {
+      const snM = new THREE.Mesh(new THREE.ConeGeometry(2.55, 0.72, 12), mat(0xedf4fa));
+      snM.position.set(0, 11.2, 0); wg.add(snM);
+    }
+    cyl(0.07, 0.09, 0.75, 6, 0x34383b, 0, 11.75, 0, wg);
+    const spout = cyl(0.16, 0.2, 2.4, 8, 0x454a4f, 2.75, 7.35, 0, wg); spout.rotation.z = -1.15;
+    /* Wooden ladder along front leg */
+    for (const lx of [1.45, 2.0]) box(0.08, 6.5, 0.08, BIOME.post, lx, 3.3, 1.98, wg);
+    for (let ry = 0.7; ry < 6.3; ry += 0.52) box(0.58, 0.06, 0.06, BIOME.post, 1.72, ry, 1.98, wg);
+    solids.push({ x: WX, z: WZ, r: 2.35 });
+  }
+  /* Lantern Hitching Posts & Water Troughs flanking the open plaza boardwalks */
+  for (const [hx, hz, rot] of [[GUN_STORE.x + 6.8, GUN_STORE.z + 5.8, 0], [GEN_STORE.x + 6.8, GEN_STORE.z - 5.8, Math.PI]]) {
+    const hg = new THREE.Group(); hg.position.set(hx, ground(hx, hz), hz); hg.rotation.y = rot; scene.add(hg);
+    box(0.2, 1.25, 0.2, BIOME.post, -1.6, 0.62, 0, hg);
+    box(0.2, 1.25, 0.2, BIOME.post, 0.0, 0.62, 0, hg);
+    box(0.2, 3.15, 0.2, BIOME.post, 1.6, 1.58, 0, hg);
+    box(3.5, 0.14, 0.14, BIOME.post, 0.0, 1.12, 0, hg);
+    box(0.65, 0.12, 0.12, BIOME.post, 1.32, 3.05, 0, hg);
+    addLantern(hg, 1.05, 2.82, 0, 0xffd27a, false);
+    /* Wooden horse water trough */
+    box(2.1, 0.58, 0.78, 0x6b4a2e, -0.75, 0.3, -0.62, hg);
+    box(1.88, 0.1, 0.58, 0x4e8da1, -0.75, 0.57, -0.62, hg);
+    solids.push({ x: hx, z: hz, r: 1.15 });
+  }
+
+  /* --- 3c. Outfitter & Barber Storefront (wooden porch, clothing rack & spinning barber pole) --- */
+  let barberPole = null;
+  {
+    const g = new THREE.Group();
+    g.position.set(BARBER.x, ground(BARBER.x, BARBER.z), BARBER.z);
+    g.rotation.y = BARBER.face;
+    scene.add(g);
+    box(7.8, 0.28, 7.6, BIOME.deck, 0, 0.14, 1.0, g);
+    box(7.4, 0.36, 5.2, BIOME.base, 0, 0.18, -0.2, g);
+    box(7.2, 3.6, 4.8, 0x9b724c, 0, 2.0, -0.2, g);
+    box(7.3, 0.85, 4.88, 0x6b472b, 0, 0.72, -0.2, g);
+    for (const px of [-3.5, 3.5]) box(0.24, 3.05, 0.24, BIOME.post, px, 1.72, 4.45, g);
+    const awn = box(8.0, 0.22, 2.8, 0x8c2f2a, 0, 3.22, 3.35, g); awn.rotation.x = 0.16;
+    /* Door & warm storefront display window */
+    box(1.25, 2.25, 0.16, 0x3b2819, -1.6, 1.4, 2.22, g);
+    box(2.7, 1.55, 0.16, BIOME.trim, 1.35, 1.9, 2.22, g);
+    box(2.4, 1.25, 0.2, 0xffe8b0, 1.35, 1.9, 2.24, g);
+    /* Display shirts visible in window */
+    for (const [sx, col] of [[0.7, 0xc0442e], [1.35, 0x2f6fb0], [2.0, 0x3f7a46]]) box(0.42, 0.65, 0.08, col, sx, 1.85, 2.34, g);
+    /* Outdoor wooden clothing rack on porch */
+    box(0.12, 1.45, 0.12, BIOME.post, 1.0, 1.0, 3.7, g);
+    box(0.12, 1.45, 0.12, BIOME.post, 2.7, 1.0, 3.7, g);
+    box(1.9, 0.08, 0.08, 0xc9ccd0, 1.85, 1.62, 3.7, g);
+    for (const [cx, col] of [[1.3, 0xd9a520], [1.85, 0x9c4a32], [2.4, 0x2f7a74]]) box(0.36, 0.62, 0.14, col, cx, 1.28, 3.7, g);
+    /* Iconic spinning red/white/blue barber pole */
+    const bp = new THREE.Group(); bp.position.set(-2.9, 1.95, 2.55); g.add(bp);
+    cyl(0.2, 0.2, 0.14, 10, 0xc9ccd0, 0, 0.68, 0, bp);
+    cyl(0.2, 0.2, 0.14, 10, 0xc9ccd0, 0, -0.68, 0, bp);
+    const poleCv = document.createElement('canvas'); poleCv.width = 64; poleCv.height = 64;
+    const pc = poleCv.getContext('2d');
+    pc.fillStyle = '#f6f3ea'; pc.fillRect(0, 0, 64, 64);
+    for (let i = -2; i <= 4; i++) {
+      pc.fillStyle = i % 2 === 0 ? '#c92e2e' : '#2458a6';
+      pc.beginPath(); pc.moveTo(i * 22, 0); pc.lineTo(i * 22 + 12, 0); pc.lineTo(i * 22 - 18, 64); pc.lineTo(i * 22 - 30, 64); pc.closePath(); pc.fill();
+    }
+    const pTex = new THREE.CanvasTexture(poleCv); pTex.wrapS = THREE.RepeatWrapping; pTex.wrapT = THREE.RepeatWrapping;
+    barberPole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.24, 14), new THREE.MeshLambertMaterial({ map: pTex }));
+    bp.add(barberPole);
+    /* Roof, snow cap, sign & lantern */
+    box(8.4, 0.36, 5.8, BIOME.roof, 0, 3.92, -0.1, g);
+    box(7.0, 0.48, 4.4, BIOME.roof, 0, 4.3, -0.1, g);
+    if (BIOME.snowCap) box(8.5, 0.24, 5.9, 0xedf4fa, 0, 4.58, -0.1, g);
+    const bSign = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.12, 0.22), mkSignTex('OUTFITTER & BARBER', BIOME.signBg, '#8c281f', 'STYLE & GROOMING'));
+    bSign.position.set(0, 4.02, 4.58); g.add(bSign);
+    addLantern(g, -2.55, 2.95, 4.15, 0xffd27a, false);
+    for (const lx of [-2.4, 0, 2.4]) solids.push({ x: BARBER.x + lx, z: BARBER.z - 0.2, r: 1.9 });
+  }
+
+  /* --- 3d. Frontier Bank & Assay Office (stone-and-timber vault facade) --- */
+  {
+    const g = new THREE.Group();
+    g.position.set(BANK.x, ground(BANK.x, BANK.z), BANK.z);
+    g.rotation.y = BANK.face;
+    scene.add(g);
+    const STONE = 0x767a76, STONE_D = 0x5c605c, BRASS = 0xd9a838;
+    box(8.8, 0.36, 7.8, STONE_D, 0, 0.18, 0.8, g);
+    box(8.4, 4.1, 5.4, STONE, 0, 2.4, -0.2, g);
+    /* Heavy timber quoins & cornice */
+    for (const cx of [-4.2, 4.2]) box(0.32, 4.2, 5.48, BIOME.post, cx, 2.4, -0.2, g);
+    box(8.8, 0.55, 5.8, STONE_D, 0, 4.65, -0.2, g);
+    box(7.8, 0.55, 1.2, BIOME.post, 0, 5.15, 2.15, g);
+    /* Two stately stone portico columns */
+    for (const px of [-2.6, 2.6]) {
+      box(0.68, 0.36, 0.68, STONE_D, px, 0.52, 4.1, g);
+      cyl(0.24, 0.27, 3.35, 10, 0x9ea29e, px, 2.35, 4.1, g);
+      box(0.64, 0.24, 0.64, STONE_D, px, 4.12, 4.1, g);
+    }
+    box(8.6, 0.32, 2.8, STONE_D, 0, 4.36, 3.3, g);
+    if (BIOME.snowCap) { box(8.9, 0.24, 5.9, 0xedf4fa, 0, 5.05, -0.2, g); box(8.7, 0.2, 2.9, 0xedf4fa, 0, 4.6, 3.3, g); }
+    /* Double oak vault doors with brass handles & barred assay windows */
+    box(2.05, 2.55, 0.18, 0x422b18, 0, 1.62, 2.52, g);
+    box(0.08, 2.55, 0.22, BRASS, 0, 1.62, 2.54, g);
+    for (const hx of [-0.24, 0.24]) box(0.12, 0.34, 0.12, BRASS, hx, 1.55, 2.64, g);
+    for (const wx of [-2.65, 2.65]) {
+      box(1.5, 1.45, 0.16, BIOME.trim, wx, 2.15, 2.52, g);
+      box(1.22, 1.15, 0.2, 0xffe9aa, wx, 2.15, 2.54, g);
+      for (const bx of [-0.36, 0, 0.36]) box(0.06, 1.15, 0.23, 0x2c3032, wx + bx, 2.15, 2.56, g);
+    }
+    /* Gold-bar display crate beside the steps */
+    box(0.9, 0.65, 0.65, 0x5e4126, 3.35, 0.65, 3.45, g);
+    box(0.45, 0.16, 0.22, BRASS, 3.35, 1.04, 3.45, g);
+    const bkSign = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.12, 0.22), mkSignTex('FRONTIER BANK', '#f2e8c9', '#3d2f14', 'ASSAY & VAULT · +2%/DAY'));
+    bkSign.position.set(0, 4.92, 4.48); g.add(bkSign);
+    addLantern(g, -1.65, 3.15, 2.95, 0xffd27a, false);
+    addLantern(g, 1.65, 3.15, 2.95, 0xffd27a, false);
+    for (const lx of [-2.8, 0, 2.8]) solids.push({ x: BANK.x - lx, z: BANK.z + 0.2, r: 2.0 });
   }
 
   /* --- 4. Biome accents & lanterns on Lakeside Bait & Tackle Shack --- */
@@ -7758,29 +8053,30 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
   /* --- Bottom-Center Mini Vehicle Dashboard Cluster (Fuel / Speed + Gear + L/H / Condition) --- */
   const fCss = document.createElement('style');
   fCss.textContent = `
-    #vehHud{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;align-items:center;gap:8px;background:rgba(14,24,18,.84);backdrop-filter:blur(6px);border:1.5px solid rgba(243,239,221,.28);border-radius:14px;padding:6px 9px;color:#f3efdd;font-variant-numeric:tabular-nums;box-shadow:0 4px 16px rgba(0,0,0,.42)}
+    #vehHud{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;align-items:center;gap:7px;background:rgba(12,22,16,.84);backdrop-filter:blur(6px);border:1.5px solid rgba(243,239,221,.28);border-radius:13px;padding:5px 8px;color:#f3efdd;font-variant-numeric:tabular-nums;box-shadow:0 4px 16px rgba(0,0,0,.42)}
     #vehHud[hidden]{display:none!important}
-    .vd-icon{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:32px;height:36px;padding:0;border-radius:9px;background:rgba(8,14,10,.65);border:1.5px solid rgba(243,239,221,.26);cursor:pointer;flex:0 0 auto}
-    .vd-icon svg{width:20px;height:20px;display:block}
-    .vd-icon.low{border-color:#ff3b30;animation:vitalPulse .85s ease-in-out infinite}
-    .vd-limp{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);background:#ff3b30;color:#fff;font-size:7.5px;font-weight:800;padding:1px 4px;border-radius:4px;letter-spacing:.04em;white-space:nowrap}
+    .vd-icon{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:30px;height:34px;padding:0;border-radius:8px;background:rgba(8,14,10,.68);border:1.5px solid rgba(243,239,221,.28);cursor:pointer;flex:0 0 auto;overflow:visible}
+    .vd-icon svg{width:19px;height:19px;display:block}
+    .vd-icon clipPath rect{transition:y .22s ease,height .22s ease}
+    .vd-icon.low{border-color:#ff3b30;background:rgba(58,14,14,.85);animation:vitalPulse .85s ease-in-out infinite}
+    .vd-limp{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);background:#ff3b30;color:#fff;font-size:7px;font-weight:800;padding:1px 4px;border-radius:4px;letter-spacing:.04em;white-space:nowrap}
     .vd-limp[hidden]{display:none!important}
-    .vd-mid{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:66px}
-    .vd-row{display:flex;align-items:baseline;justify-content:center;gap:6px;line-height:1}
-    #vehSpd{font-size:17px;font-weight:800;letter-spacing:-.02em}
-    #vehSpd small{font-size:8px;font-weight:700;opacity:.7;margin-left:2px;letter-spacing:.04em}
-    #vehGear{font-size:12px;font-weight:800;color:#ffd24a;background:rgba(255,210,74,.14);border:1px solid rgba(255,210,74,.4);border-radius:5px;padding:1px 5px;min-width:18px;text-align:center}
-    #lhBtn{display:flex;align-items:center;padding:0;height:22px;min-height:22px;border-radius:999px;background:#0b140f;border:1px solid rgba(243,239,221,.28);overflow:hidden;font-size:10.5px;font-weight:800}
-    #lhBtn span{padding:0 9px;line-height:20px;color:rgba(243,239,221,.52);transition:background .15s,color .15s}
+    .vd-mid{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px}
+    .vd-row{display:flex;align-items:baseline;justify-content:center;gap:5px;line-height:1}
+    #vehSpd{font-size:16px;font-weight:800;letter-spacing:-.02em}
+    #vehSpd small{font-size:7.5px;font-weight:700;opacity:.72;margin-left:2px;letter-spacing:.04em}
+    #vehGear{font-size:11.5px;font-weight:800;color:#ffd24a;background:rgba(255,210,74,.14);border:1px solid rgba(255,210,74,.45);border-radius:5px;padding:1px 5px;min-width:17px;text-align:center}
+    #lhBtn{display:flex;align-items:center;padding:0;height:20px;min-height:20px;border-radius:999px;background:#0b140f;border:1px solid rgba(243,239,221,.28);overflow:hidden;font-size:9.5px;font-weight:800}
+    #lhBtn span{padding:0 7px;line-height:18px;color:rgba(243,239,221,.52);transition:background .15s,color .15s}
     #lhBtn span.on{background:#e8a84c;color:#1b1408}
     .vd-row-ctrl{display:flex;align-items:center;gap:4px}
-    #psiWrap{display:flex;align-items:center;height:22px;border-radius:999px;background:#0b140f;border:1px solid rgba(243,239,221,.28);overflow:hidden;font-size:10px;font-weight:800}
-    #psiWrap button{padding:0 5px;height:22px;min-height:22px;border:0;border-radius:0;background:transparent;color:#f3efdd;font-size:10px;font-weight:800;line-height:20px;cursor:pointer}
+    #psiWrap{display:flex;align-items:center;height:20px;border-radius:999px;background:#0b140f;border:1px solid rgba(243,239,221,.28);overflow:hidden;font-size:9.5px;font-weight:800}
+    #psiWrap button{padding:0 4px;height:20px;min-height:20px;border:0;border-radius:0;background:transparent;color:#f3efdd;font-size:9.5px;font-weight:800;line-height:18px;cursor:pointer}
     #psiWrap button:active{background:rgba(255,255,255,.16)}
-    #psiVal{min-width:44px;text-align:center;border-left:1px solid rgba(243,239,221,.16)!important;border-right:1px solid rgba(243,239,221,.16)!important;padding:0 4px!important;transition:color .15s}
+    #psiVal{min-width:38px;text-align:center;border-left:1px solid rgba(243,239,221,.16)!important;border-right:1px solid rgba(243,239,221,.16)!important;padding:0 3px!important;transition:color .15s}
     #psiVal.good{color:#63d471}#psiVal.warn{color:#f5b84c}#psiVal.bad{color:#ff5b52}
-    #psiVal small{font-size:7.5px;opacity:.75;margin-left:1px}
-    @media (max-width:520px){#vehHud{left:calc(50% - 10px);gap:5px;padding:5px 6px}.vd-icon{width:28px;height:32px}.vd-mid{min-width:56px}#vehSpd{font-size:15px}#lhBtn span{padding:0 6px}#psiVal{min-width:38px;padding:0 3px!important}#psiWrap button{padding:0 4px}}
+    #psiVal small{font-size:7px;opacity:.75;margin-left:1px}
+    @media (max-width:520px){#vehHud{left:50%;transform:translateX(-50%);gap:4px;padding:4px 5px;border-radius:11px}.vd-icon{width:26px;height:30px}.vd-icon svg{width:16px;height:16px}.vd-mid{min-width:50px}#vehSpd{font-size:14px}#vehGear{font-size:10.5px;padding:1px 4px;min-width:15px}#lhBtn{height:18px;min-height:18px}#lhBtn span{padding:0 5px;line-height:16px;font-size:9px}#psiWrap{height:18px}#psiWrap button{height:18px;min-height:18px;line-height:16px;padding:0 3px;font-size:9px}#psiVal{min-width:32px;padding:0 2px!important}.vd-row-ctrl{gap:3px}}
     #shopModal{position:fixed;inset:0;z-index:8;background:rgba(6,12,8,.78);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
     #shopModal[hidden]{display:none!important}
     #shopModal .sheet{max-width:450px;margin:auto;background:#17281d;color:#f3efdd;border-radius:14px;padding:14px;border:1.5px solid rgba(232,168,76,.45)}
@@ -7803,7 +8099,7 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
   vHud.hidden = true;
   vHud.innerHTML =
     `<button type="button" class="vd-icon" id="vehFuelBtn" title="Fuel — tap to use Jerry Can" aria-label="Fuel"><svg viewBox="0 0 24 24"><defs><clipPath id="vc-fuel"><rect id="vr-fuel" x="0" y="0" width="24" height="24"/></clipPath></defs><path d="${FUEL_D}" fill="rgba(243,239,221,.22)"/><path id="vf-fuel" d="${FUEL_D}" fill="#63d471" clip-path="url(#vc-fuel)"/></svg><span class="vd-limp" id="vehLimp" hidden>LIMP</span></button>` +
-    `<div class="vd-mid"><div class="vd-row"><span id="vehSpd">0<small>MPH</small></span><span id="vehGear">N</span></div><div class="vd-row-ctrl"><button type="button" id="lhBtn" title="Toggle Low / High range (L)" aria-label="Transfer case Low or High range"><span id="lhL">L</span><span id="lhH" class="on">H</span></button><div id="psiWrap" title="Tire pressure (P to cycle presets)"><button type="button" id="psiDn" aria-label="Air down tires">−</button><button type="button" id="psiVal" class="good" aria-label="Cycle tire pressure preset">35<small>PSI</small></button><button type="button" id="psiUp" aria-label="Air up tires">+</button></div></div></div>` +
+    `<div class="vd-mid"><div class="vd-row"><span id="vehSpd">0<small>KM/H</small></span><span id="vehGear">N</span></div><div class="vd-row-ctrl"><button type="button" id="lhBtn" title="Toggle Low / High range (L)" aria-label="Transfer case Low or High range"><span id="lhL">L</span><span id="lhH" class="on">H</span></button><div id="psiWrap" title="Tire pressure (P to cycle presets)"><button type="button" id="psiDn" aria-label="Air down tires">−</button><button type="button" id="psiVal" class="good" aria-label="Cycle tire pressure preset">35<small>PSI</small></button><button type="button" id="psiUp" aria-label="Air up tires">+</button></div></div></div>` +
     `<button type="button" class="vd-icon" id="vehCondBtn" title="Truck condition — tap to use Repair Kit" aria-label="Truck condition"><svg viewBox="0 0 24 24"><defs><clipPath id="vc-cond"><rect id="vr-cond" x="0" y="0" width="24" height="24"/></clipPath></defs><path d="${WRENCH_D}" fill="rgba(243,239,221,.22)"/><path id="vf-cond" d="${WRENCH_D}" fill="#63d471" clip-path="url(#vc-cond)"/></svg></button>`;
   document.body.appendChild(vHud);
 
@@ -7905,14 +8201,23 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
       h.push(li('Portable Lantern', 'Warm glowing hand lantern for night exploration.', (it.lantern || 0) ? 'Owned' : 'Buy $75', 'buyLantern', !!(it.lantern || 0) || G.cash < 75));
       modal.innerHTML = `<div class="sheet"><header><h1>General Store &amp; Trading Post</h1><button data-fa="close">Close</button></header><p style="margin:6px 0;font-size:13px">Cash: <b>$${G.cash}</b> · ${BIOME.name} Outpost</p><ul>${h.join('')}</ul></div>`;
     } else if (activeShop === 'gas') {
-      const f = getFuel(), c = getCond(), refCost = Math.max(0, Math.ceil((100 - f) * 0.6)), repCost = Math.max(0, Math.ceil((100 - c) * 0.75));
+      const f = getFuel(), c = getCond(), refCost = Math.max(0, Math.ceil((100 - f) * 0.4)), repCost = Math.max(0, Math.ceil((100 - c) * 0.45));
       h.push(li(`Refuel Tank (${Math.round(f)}%)`, 'Tops up the active vehicle to 100%.', f >= 99 ? 'Full' : `Fill $${refCost}`, 'refuel', f >= 99 || G.cash < refCost));
       h.push(li(`Field-Repair Truck (${Math.round(c)}%)`, 'Patches body & mechanical wear back to 100%.', c >= 99 ? 'Good' : `Repair $${repCost}`, 'repair', c >= 99 || G.cash < repCost));
       h.push(li('Vending: Hot Coffee', 'Energy +55, Health +10.', 'Buy $12', 'coffee', G.cash < 12));
       h.push(li('Vending: Trail Snacks', 'Food +45, Energy +15.', 'Buy $10', 'snack', G.cash < 10));
-      h.push(li(`Spare Jerry Can (${it.jerry || 0})`, 'Carry in bag/truck — adds +55% fuel anywhere.', 'Buy $45', 'buyJerry', G.cash < 45));
-      h.push(li(`Field Repair Kit (${it.repair || 0})`, 'Carry in bag/truck — repairs +50% anywhere.', 'Buy $55', 'buyRepKit', G.cash < 55));
+      h.push(li(`Spare Jerry Can (${it.jerry || 0})`, 'Carry in bag/truck — adds +55% fuel anywhere.', 'Buy $35', 'buyJerry', G.cash < 35));
+      h.push(li(`Field Repair Kit (${it.repair || 0})`, 'Carry in bag/truck — repairs +50% anywhere.', 'Buy $35', 'buyRepKit', G.cash < 35));
       modal.innerHTML = `<div class="sheet"><header><h1>${activeGas?.name || 'Gas & Repair'}</h1><button data-fa="close">Close</button></header><p style="margin:6px 0;font-size:13px">Cash: <b>$${G.cash}</b> · Fuel: ${Math.round(f)}% · Cond: ${Math.round(c)}%</p><ul>${h.join('')}</ul></div>`;
+    } else if (activeShop === 'bank') {
+      const bal = Math.floor(G.bankBalance || 0), cash = Math.floor(G.cash || 0);
+      h.push(li('Deposit $100', 'Move cash safely into the vault.', 'Deposit', 'dep100', cash < 100));
+      h.push(li('Deposit $500', 'Move cash safely into the vault.', 'Deposit', 'dep500', cash < 500));
+      h.push(li('Deposit All', 'Stow all pocket cash in the vault.', cash > 0 ? `+$${cash}` : 'Empty', 'depAll', cash <= 0));
+      h.push(li('Withdraw $100', 'Move vault savings back to your pocket.', 'Withdraw', 'wd100', bal < 100));
+      h.push(li('Withdraw $500', 'Move vault savings back to your pocket.', 'Withdraw', 'wd500', bal < 500));
+      h.push(li('Withdraw All', 'Withdraw your full vault balance.', bal > 0 ? `+$${bal}` : 'Empty', 'wdAll', bal <= 0));
+      modal.innerHTML = `<div class="sheet"><header><h1>Frontier Bank &amp; Assay</h1><button data-fa="close">Close</button></header><p style="margin:6px 0;font-size:13px">Pocket: <b>$${cash.toLocaleString()}</b> · Vault: <b style="color:#ffd24a">$${bal.toLocaleString()}</b><br><small style="opacity:.82">Earns +2% interest each in-game day.</small></p><ul>${h.join('')}</ul></div>`;
     } else if (activeShop === 'jobs') {
       const act = window._PH_JOBS?.activeJob?.();
       const list = (G.jobs || []).filter(Boolean);
@@ -7952,21 +8257,34 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     if (a === 'buyBedroll' && !it.bedroll && G.cash >= 90) { G.cash -= 90; it.bedroll = 1; toast('Sleeping Bag added to bag'); }
     if (a === 'buyTent' && !G.campKit && G.cash >= 250) { G.cash -= 250; G.campKit = true; toast('Camp Tent Kit added to bag'); }
     if (a === 'buyLantern' && !it.lantern && G.cash >= 75) { G.cash -= 75; it.lantern = 1; it.lanternOn = 1; toast('Portable Lantern equipped!'); }
-    if (a === 'refuel') { const cost = Math.max(0, Math.ceil((100 - getFuel()) * 0.6)); if (G.cash >= cost) { G.cash -= cost; setFuel(100); warnedLow = 100; toast('Tank filled to 100%!'); } }
-    if (a === 'repair') { const cost = Math.max(0, Math.ceil((100 - getCond()) * 0.75)); if (G.cash >= cost) { G.cash -= cost; setCond(100); toast('Truck repaired to 100%!'); } }
+    if (a === 'refuel') { const cost = Math.max(0, Math.ceil((100 - getFuel()) * 0.4)); if (G.cash >= cost) { G.cash -= cost; setFuel(100); warnedLow = 100; toast('Tank filled to 100%!'); } }
+    if (a === 'repair') { const cost = Math.max(0, Math.ceil((100 - getCond()) * 0.45)); if (G.cash >= cost) { G.cash -= cost; setCond(100); toast('Truck repaired to 100%!'); } }
     if (a === 'coffee' && G.cash >= 12) { G.cash -= 12; const n = needs(); n.energy = Math.min(100, n.energy + 55); n.health = Math.min(100, (n.health ?? 100) + 10); toast('Hot coffee! Energy +55'); }
     if (a === 'snack' && G.cash >= 10) { G.cash -= 10; const n = needs(); n.food = Math.min(100, n.food + 45); n.energy = Math.min(100, n.energy + 15); toast('Trail snacks eaten! Food +45'); }
-    if (a === 'buyJerry' && G.cash >= 45) { G.cash -= 45; it.jerry = (it.jerry || 0) + 1; toast('Jerry Can added to bag'); }
-    if (a === 'buyRepKit' && G.cash >= 55) { G.cash -= 55; it.repair = (it.repair || 0) + 1; toast('Field Repair Kit added to bag'); }
+    if (a === 'buyJerry' && G.cash >= 35) { G.cash -= 35; it.jerry = (it.jerry || 0) + 1; toast('Jerry Can added to bag'); }
+    if (a === 'buyRepKit' && G.cash >= 35) { G.cash -= 35; it.repair = (it.repair || 0) + 1; toast('Field Repair Kit added to bag'); }
+    if (a === 'dep100' && G.cash >= 100) { G.cash -= 100; G.bankBalance = Math.floor(G.bankBalance || 0) + 100; toast('Deposited $100'); }
+    if (a === 'dep500' && G.cash >= 500) { G.cash -= 500; G.bankBalance = Math.floor(G.bankBalance || 0) + 500; toast('Deposited $500'); }
+    if (a === 'depAll' && G.cash > 0) { const amt = Math.floor(G.cash); G.cash -= amt; G.bankBalance = Math.floor(G.bankBalance || 0) + amt; toast('Deposited $' + amt.toLocaleString()); }
+    if (a === 'wd100' && (G.bankBalance || 0) >= 100) { G.bankBalance = Math.floor(G.bankBalance) - 100; G.cash += 100; toast('Withdrew $100'); }
+    if (a === 'wd500' && (G.bankBalance || 0) >= 500) { G.bankBalance = Math.floor(G.bankBalance) - 500; G.cash += 500; toast('Withdrew $500'); }
+    if (a === 'wdAll' && (G.bankBalance || 0) > 0) { const amt = Math.floor(G.bankBalance); G.bankBalance -= amt; G.cash += amt; toast('Withdrew $' + amt.toLocaleString()); }
     save(); hud(); renderShop();
   };
 
-  /* Context-sensitive door buttons for General Store & Gas Stations */
+  /* Context-sensitive door buttons for General Store, Outfitter & Barber, Frontier Bank & Gas Stations */
+  const atBarber = () => onFoot && inLocalBox(BARBER, man.x, man.z, 4.6, -2.5, 5.6);
+  const atBank = () => onFoot && inLocalBox(BANK, man.x, man.z, 5.0, -2.5, 5.8);
+  const curGameDay = () => Math.floor((Date.now() / 1000 / 720 * 24 + (typeof hourShift === 'number' ? hourShift : 0)) / 24);
   const genBtn = document.createElement('button'); genBtn.textContent = 'General Store'; genBtn.hidden = true;
   genBtn.onclick = () => { activeShop = 'gen'; modal.hidden = false; renderShop(); };
+  const barberBtn = document.createElement('button'); barberBtn.textContent = 'Outfitter & Barber'; barberBtn.hidden = true;
+  barberBtn.onclick = () => { window._PH_OPEN_CHAR?.(); };
+  const bankBtn = document.createElement('button'); bankBtn.textContent = 'Frontier Bank'; bankBtn.hidden = true;
+  bankBtn.onclick = () => { activeShop = 'bank'; modal.hidden = false; renderShop(); };
   const gasBtn = document.createElement('button'); gasBtn.textContent = 'Gas & Repair'; gasBtn.hidden = true;
   gasBtn.onclick = () => { activeGas = nearGas(); if (!activeGas) return; activeShop = 'gas'; modal.hidden = false; renderShop(); };
-  $('doors').append(genBtn, gasBtn);
+  $('doors').append(genBtn, barberBtn, bankBtn, gasBtn);
 
   /* Add quick Refuel/Repair rows inside Garage (YARD) menu too */
   const menuF = menu;
@@ -8044,9 +8362,26 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     if (lanOn) { handLight.position.set(man.x, ground(man.x, man.z) + 1.8, man.z); handLight.intensity = 1.35 * night; }
     else handLight.intensity = 0;
 
-    /* Shop proximity buttons: General Store on foot only, Gas & Repair only when slowed/stopped */
+    if (barberPole) barberPole.rotation.y += dt * 1.4;
+    if (playing) {
+      const cd = curGameDay();
+      if (typeof G.bankDay !== 'number') G.bankDay = cd;
+      else if (cd > G.bankDay) {
+        const days = Math.min(7, cd - G.bankDay);
+        const bal = Math.floor(G.bankBalance || 0);
+        if (bal > 0) {
+          const earned = Math.max(1, Math.round(bal * Math.pow(1.02, days)) - bal);
+          G.bankBalance = bal + earned;
+          toast(`Bank interest earned: +$${earned.toLocaleString()} (+2%/day)`);
+        }
+        G.bankDay = cd;
+        save();
+      }
+    }
     const uiClear = playing && !over && !scoped && modal.hidden && $('menu').hidden && $('bag').hidden;
     genBtn.hidden = !uiClear || !onFoot || !atGenStore();
+    barberBtn.hidden = !uiClear || !onFoot || !atBarber();
+    bankBtn.hidden = !uiClear || !onFoot || !atBank();
     gasBtn.hidden = !uiClear || !nearGas() || (!onFoot && Math.abs(car.v) > 4);
     lureBtn.hidden = !(uiClear && onFoot && crouched && (G.items?.call || 0) > 0);
 
@@ -8054,7 +8389,7 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     const showVeh = playing && !onFoot && !scoped && !over && $('menu').hidden && $('bag').hidden;
     vHud.hidden = !showVeh;
     if (showVeh) {
-      const mph = Math.round(Math.abs(car.v) * 2.23694);
+      const kmh = Math.round(Math.abs(car.v) * 3.6);
       const low = !!window._PH_GEAR?.low;
       const psi = window._PH_TIRE?.psi ?? 35;
       const pfx = window._PH_TIRE?.fx?.();
@@ -8062,13 +8397,13 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
       const pSurf = pfx?.surf || 'road';
       const gear = car.v < -0.25 || (keys.b && Math.abs(car.v) < 0.35) ? 'R'
         : Math.abs(car.v) < 0.25 ? 'N'
-        : low ? (mph < 6 ? '1' : mph < 11 ? '2' : mph < 17 ? '3' : '4')
-              : (mph < 12 ? '1' : mph < 24 ? '2' : mph < 38 ? '3' : mph < 52 ? '4' : '5');
+        : low ? (kmh < 10 ? '1' : kmh < 18 ? '2' : kmh < 27 ? '3' : '4')
+              : (kmh < 19 ? '1' : kmh < 39 ? '2' : kmh < 61 ? '3' : '4');
       const f = Math.max(0, Math.min(100, getFuel())), c = Math.max(0, Math.min(100, getCond()));
-      const key = mph + '|' + gear + '|' + (low ? 1 : 0) + '|' + psi + pSt + '|' + Math.round(f) + (f <= 0 ? '!' : '') + '|' + Math.round(c);
+      const key = kmh + '|' + gear + '|' + (low ? 1 : 0) + '|' + psi + pSt + '|' + Math.round(f) + (f <= 0 ? '!' : '') + '|' + Math.round(c);
       if (key !== lastHudF) {
         lastHudF = key;
-        $('vehSpd').innerHTML = mph + '<small>MPH</small>';
+        $('vehSpd').innerHTML = kmh + '<small>KM/H</small>';
         $('vehGear').textContent = gear;
         $('lhL').classList.toggle('on', low);
         $('lhH').classList.toggle('on', !low);
@@ -8100,6 +8435,8 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     const at = (x, z) => [(x + W / 2) * 274 / (W + EXT), (z + H / 2) * 300 / H];
     icon(mini, 'badge', ...at(GUN_STORE.x, GUN_STORE.z), '#ff6b4a', 'O');
     icon(mini, 'badge', ...at(GEN_STORE.x, GEN_STORE.z), '#66d18a', 'T');
+    icon(mini, 'badge', ...at(BARBER.x, BARBER.z), '#e85d5d', 'B');
+    icon(mini, 'badge', ...at(BANK.x, BANK.z), '#ffd24a', '$');
     for (const st of GAS_STATIONS) icon(mini, 'fuel', ...at(st.x, st.z), '#ff9a2a');
   };
 
