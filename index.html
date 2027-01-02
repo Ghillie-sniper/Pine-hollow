@@ -2011,6 +2011,12 @@ function icon(c,type,x,y,fill,label){
  }else if(type==='bank'){
   badge('#ffd24a',11);
   c.fillStyle='#0b140f';c.font='900 13px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('$',0,.8);
+ }else if(type==='dealer'){
+  badge('#38bdf8',11);
+  c.fillStyle='#0b140f';c.beginPath();c.roundRect?c.roundRect(-5.6,-1.6,11.2,4.8,1.2):c.rect(-5.6,-1.6,11.2,4.8);c.fill();
+  c.beginPath();c.moveTo(-3.6,-1.6);c.lineTo(-2,-4.6);c.lineTo(2.4,-4.6);c.lineTo(3.8,-1.6);c.closePath();c.fill();
+  c.fillStyle='#f7f4e8';c.beginPath();c.arc(-3.2,3.4,1.7,0,Math.PI*2);c.arc(3.2,3.4,1.7,0,Math.PI*2);c.fill();
+  c.fillStyle='#0b140f';c.beginPath();c.arc(-3.2,3.4,0.8,0,Math.PI*2);c.arc(3.2,3.4,0.8,0,Math.PI*2);c.fill();
  }else if(type==='stunt'){
   badge('#35e0ff',11);
   c.fillStyle='#0b140f';c.beginPath();for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*2/5,b=a+Math.PI/5;c[i?'lineTo':'moveTo'](Math.cos(a)*6.2,Math.sin(a)*6.2);c.lineTo(Math.cos(b)*2.8,Math.sin(b)*2.8);}c.closePath();c.fill();
@@ -2379,9 +2385,6 @@ function buildLine(it){
 const gearRow=(line,id)=>has(id)?line:line.replace('</li>',buildLine(ITEMS.find(i=>i.id===id))+'</li>');
 function shop(){
  let h=row('Sell carried load',`Worth $${loadValue()}`,'Sell','data-sell="1"',!loadValue());
- h+='<li><b>Vehicles</b></li>';
- for(const [id,n] of [['pickup','Old pickup'],['t4x4','Trail 4x4'],['hauler','Heavy hauler']]){const own=id==='pickup'||has(id);
-  const line=row(n,own?'Owned':`$${PRICE[id]}`,G.truck===id&&!G.fit.rare?'Driving':own?'Drive':'Buy',own?`data-drive="${id}"`:`data-gear="${id}"`,(G.truck===id&&!G.fit.rare)||(!own&&G.cash<PRICE[id]));h+=own?line:gearRow(line,id);}
  h+='<li><b>Tyres and gear</b></li>';
  for(const it of ITEMS.filter(i=>i.tab==='Truck'&&!i.truck))h+=gearRow(row(it.name,`${it.desc} · $${PRICE[it.id]}`,has(it.id)?'Owned':'Buy',`data-gear="${it.id}"`,has(it.id)||G.cash<PRICE[it.id]),it.id);
  for(const k in SLOTS){h+=`<li><b>${SLOTS[k]}</b></li>`;
@@ -2397,10 +2400,8 @@ function menu(){
  if(atYard()){title('Garage');
   $('store').textContent=`Cash: $${G.cash}. Mud rating ${power()}, crawl rating ${crawl()}. Flags: mud needs 2, 4, 6; rock needs 1, 3, 5.`;$('items').innerHTML=shop();return;}
  title('Cabin');
- $('store').textContent=`Stored: ${G.store.wood} wood, ${G.store.stone} stone, ${G.store.scrap} scrap, ${G.store.engine} engine parts.`+(at?'':' Walk inside or park home to build.')+` Rifles & gear are at the Frontier Settlement, fuel at roadside stations.`;
+ $('store').textContent=`Stored: ${G.store.wood} wood, ${G.store.stone} stone, ${G.store.scrap} scrap, ${G.store.engine} engine parts.`+(at?'':' Walk inside or park home to build.')+` Buy or swap vehicles at Frontier Motors in Town Square.`;
  let h='';
- if(has('t4x4')||has('hauler')||G.rare?.length)for(const [id,n] of [['pickup','Old pickup'],['t4x4','Trail 4x4'],['hauler','Heavy hauler']])if(id==='pickup'||has(id))h+=`<li><b>${n}</b><button data-drive="${id}" ${(G.truck===id&&!G.fit.rare)||!at?'disabled':''}>${G.truck===id&&!G.fit.rare?'Driving':'Drive'}</button></li>`;
- for(const id of G.rare||[])h+=`<li><b>★ ${RARE[id][0]}</b><button data-rare="${id}" ${G.fit.rare===id||!(home()||atYard())?'disabled':''}>${G.fit.rare===id?'Driving':'Drive'}</button></li>`;
  for(const it of ITEMS.filter(i=>i.tab==='Cabin'&&i.id!=='guns')){
   const miss=(it.need||[]).filter(n=>!has(n)),can=at&&!miss.length&&Object.entries(it.cost).every(([k,n])=>G.store[k]>=n);
   h+=`<li><b>${it.name}</b>${has(it.id)?'<em>Built</em>':`<button data-buy="${it.id}" ${can?'':'disabled'}>Build</button>`}<p>${it.desc}</p>${has(it.id)?'':`<p class="cost">${costText(it.cost)}</p>`}${!has(it.id)&&miss.length?`<p class="short">First: ${miss.map(m=>ITEMS.find(i=>i.id===m).name).join(', ')}</p>`:''}</li>`;
@@ -2411,16 +2412,15 @@ $('build').onclick=()=>{sure=false;$('reset').textContent='Start over';$('menu')
 $('close').onclick=()=>$('menu').hidden=true;
 $('menu').addEventListener('click',e=>{const d=e.target.dataset;
  if(d.buy){const it=ITEMS.find(i=>i.id===d.buy);
+  if(it.truck){toast('Buy vehicles at Frontier Motors in Town Square.');return;}
   if(!(it.tab==='Cabin'?home():atYard())||has(it.id)||!Object.entries(it.cost).every(([k,n])=>G.store[k]>=n))return;
-  for(const k in it.cost)G.store[k]-=it.cost[k];G.own.push(it.id);if(it.truck){G.truck=it.id;delete G.fit.rare;}save();dress();hud();unload();menu();}
- if(d.rare&&(home()||atYard())){G.truck='pickup';G.fit.rare=d.rare;save();dress();hud();menu();}
-  if(d.drive&&(home()||atYard())){delete G.fit.rare;G.truck=d.drive;save();dress();hud();menu();}
+  for(const k in it.cost)G.store[k]-=it.cost[k];G.own.push(it.id);save();dress();hud();unload();menu();}
  if(atShack()){
   if(d.tk)tackleBuy(d.tk);
   if(d.fish){G.cash+=fishValue();G.fish={};tk().fish={};save();hud();menu();}}
  if(!atYard())return;
  if(d.sell){G.cash+=loadValue();for(const k in G.load)G.load[k]=0;save();hud();menu();}
- if(d.gear&&!has(d.gear)&&G.cash>=PRICE[d.gear]){G.cash-=PRICE[d.gear];G.own.push(d.gear);if(ITEMS.find(i=>i.id===d.gear).truck){G.truck=d.gear;delete G.fit.rare;}save();dress();hud();menu();}
+ if(d.gear&&!has(d.gear)&&G.cash>=PRICE[d.gear]){const gi=ITEMS.find(i=>i.id===d.gear);if(gi?.truck){toast('Buy vehicles at Frontier Motors in Town Square.');return;}G.cash-=PRICE[d.gear];G.own.push(d.gear);save();dress();hud();menu();}
  if(d.mod){const m=MODS.find(m=>m.id===d.mod);
   if(!has(m.id)){if(G.cash<m.price)return;G.cash-=m.price;G.own.push(m.id);G.fit[m.slot]=m.id;}
   else if(fitted(m.id))delete G.fit[m.slot];else G.fit[m.slot]=m.id;
@@ -2565,11 +2565,11 @@ function barnFind(w){
  const name=RARE[w.rare][0],owned=(G.rare||[]).includes(w.rare),restCost=[1200,1800,2500][w.tier||0],can=!owned&&G.store.scrap>=25&&G.store.wood>=15&&G.cash>=restCost,cash=Math.max(450,w.pay);
  const el=document.createElement('div');el.id='barnfind';el.style.cssText='position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:#0009';
  el.innerHTML=`<div style="background:#2b2a24;color:#f3efdd;border:3px solid #ffd24a;border-radius:14px;padding:18px;max-width:320px;text-align:center"><h3>★ Rare Barn-Find: ${name}</h3><p>You have ${G.store.scrap} scrap, ${G.store.wood} wood, $${G.cash}</p>`+
-  [['sell',`Scrap for Cash ($${cash})`,1],['keep',owned?'Already in your Garage':`Restore &amp; Keep (25 scrap, 15 wood, $${restCost.toLocaleString()})`,can],['later','Not yet (leave it here)',1]].map(([a,t,ok])=>`<button class="ui" data-a="${a}" ${ok?'':'disabled'} style="position:static;display:block;width:100%;margin:8px 0;padding:12px;opacity:${ok?1:.5}">${t}</button>`).join('')+'</div>';
+  [['sell',`Scrap for Cash ($${cash})`,1],['keep',owned?'Already in your Fleet':`Restore &amp; Keep (25 scrap, 15 wood, $${restCost.toLocaleString()})`,can],['later','Not yet (leave it here)',1]].map(([a,t,ok])=>`<button class="ui" data-a="${a}" ${ok?'':'disabled'} style="position:static;display:block;width:100%;margin:8px 0;padding:12px;opacity:${ok?1:.5}">${t}</button>`).join('')+'</div>';
  document.body.appendChild(el);
  el.onclick=e=>{const a=e.target.dataset.a;if(!a)return;el.remove();if(a==='later')return;
   if(a==='sell'){G.cash+=cash;toast('Barn-find scrapped: +$'+cash);}
-  else{G.store.scrap-=25;G.store.wood-=15;G.cash-=restCost;G.rare=[...(G.rare||[]),w.rare];G.truck='pickup';G.fit.rare=w.rare;dress();toast(name+' restored and added to your Garage');}
+  else{G.store.scrap-=25;G.store.wood-=15;G.cash-=restCost;G.rare=[...new Set([...(G.rare||[]),w.rare])];toast(name+' restored and saved to your fleet at Frontier Motors!');}
   w.back=300;w.g.visible=w.mark.visible=false;save();hud();};
 }
 const cable=new THREE.Mesh(new THREE.BoxGeometry(.075,.075,1),mat(0x6c747a));cable.visible=false;scene.add(cable);
@@ -2778,18 +2778,21 @@ const waterKind=(x,z)=>Math.hypot(x-W/2-95,z-10)<90?'lake':swampy(x,z)>.5?'swamp
 /* tackle, bag and the fishing fight */
 const RODS={stick:{name:'Old stick rod',price:0,reach:4,strong:1,bite:1},fibre:{name:'Fibreglass rod',price:120,reach:7,strong:1.35,bite:.9},carbon:{name:'Carbon rod',price:320,reach:10,strong:1.8,bite:.8},pro:{name:'Pro angler rod',price:700,reach:13,strong:2.5,bite:.7}};
 const BAITS={worm:{name:'Worms',pack:10,price:20,bite:1,rare:1,desc:'Good all-round bait'},grub:{name:'Grubs',pack:10,price:45,bite:.55,rare:1.2,desc:'Fish bite much sooner'},lure:{name:'Shiny lures',pack:5,price:70,bite:.9,rare:2.8,desc:'Draws the rare, valuable fish'}};
-const BAGS={pockets:{name:'Pockets',price:0,size:4},satchel:{name:'Satchel',price:90,size:10},rucksack:{name:'Rucksack',price:240,size:18},expedition:{name:'Expedition pack',price:520,size:30}};
+const BAGS={pockets:{name:'Starter Pack',price:0,size:20,scale:1.0},satchel:{name:'Trail Rucksack',price:140,size:35,scale:1.18},rucksack:{name:'Expedition Pack',price:320,size:50,scale:1.34},expedition:{name:'Outfitter Frame Pack',price:600,size:70,scale:1.52}};
 const HOOKS={pack:5,price:15};
-function tk(){const t=G.tackle??={rod:'stick',rods:['stick'],bag:'pockets',bait:{worm:10,grub:0,lure:0},sel:'worm',hooks:5,fish:{},mats:{wood:0,stone:0,scrap:0},easy:false};t.rods??=['stick'];t.rod??='stick';t.bag??='pockets';t.sel??='worm';t.hooks??=5;t.fish??={};t.bait??={};for(const k of ['worm','grub','lure'])t.bait[k]??=0;t.mats??={};for(const k of ['wood','stone','scrap'])t.mats[k]??=0;t.log??=logOf(G.fish?{fish:G.fish,tackle:{fish:t.fish}}:{tackle:{fish:t.fish}});return t;}
+function tk(){const t=G.tackle??={rod:'stick',rods:['stick'],bag:'pockets',bait:{worm:10,grub:0,lure:0},sel:'worm',hooks:5,fish:{},mats:{wood:0,stone:0,scrap:0},easy:false};t.rods??=['stick'];t.rod??='stick';if(G.packTier&&BAGS[G.packTier]&&(!t.bag||!BAGS[t.bag]||BAGS[G.packTier].size>BAGS[t.bag].size))t.bag=G.packTier;if(!t.bag||!BAGS[t.bag])t.bag='pockets';G.packTier=t.bag;t.sel??='worm';t.hooks??=5;t.fish??={};t.bait??={};for(const k of ['worm','grub','lure'])t.bait[k]??=0;t.mats??={};for(const k of ['wood','stone','scrap'])t.mats[k]??=0;t.log??=logOf(G.fish?{fish:G.fish,tackle:{fish:t.fish}}:{tackle:{fish:t.fish}});return t;}
 const bagUsed=()=>Object.values(tk().fish).concat(Object.values(tk().mats),['meat','hide','bones'].map(k=>tk().game?.[k]||0)).reduce((a,b)=>a+b,0);
-const bagSize=()=>BAGS[tk().bag].size;
+const bagSize=()=>BAGS[tk().bag]?.size||20;
+window._PH_BAGS=BAGS;window._PH_BAG_TIER=()=>tk().bag;window._PH_BAG_SIZE=bagSize;window._PH_BAG_USED=bagUsed;window._PH_PACK_SCALE=()=>BAGS[tk().bag]?.scale||1;
+window._PH_BUY_PACK=k=>{const b=BAGS[k];if(!b)return false;const t=tk(),curSz=BAGS[t.bag]?.size||20;if(b.size<=curSz)return false;if(G.cash<b.price){toast(`Need $${b.price} for ${b.name}`);return false;}G.cash-=b.price;t.bag=k;G.packTier=k;save();hud();window._PH_APPLY_PACK_SCALE?.();toast(`Equipped ${b.name} (${b.size} capacity)!`);return true;};
 const listOf=o=>Object.entries(o).filter(([k,n])=>n).map(([k,n])=>`${n} ${MATS[k]?MATS[k].toLowerCase():k}`).join(', ')||'nothing';
-/* getting back in the truck empties the bag into it */
+/* getting back in the truck or walking up to the rear bed empties the bag into it */
 function stow(){
- const t=tk();let moved=0;
+ const t=tk();let moved=0,leftMats=0;
  for(const k in t.fish){G.fish??={};G.fish[k]=(G.fish[k]||0)+t.fish[k];moved+=t.fish[k];delete t.fish[k];}
- for(const k in t.mats){const n=Math.max(0,Math.min(t.mats[k],capacity()-carried()));G.load[k]+=n;t.mats[k]-=n;moved+=n;}
- if(moved){save();hud();toast('Bag emptied into the truck');}
+ for(const k in t.mats){const n=Math.max(0,Math.min(t.mats[k],capacity()-carried()));G.load[k]+=n;t.mats[k]-=n;moved+=n;leftMats+=t.mats[k];}
+ if(moved){save();hud();toast(leftMats?`Stashed ${moved} items — truck bed full (${leftMats} left)`:`Stashed ${moved} item${moved===1?'':'s'} into truck cargo`);}
+ else if(leftMats){toast('Truck cargo bed is full!');}
 }
 let holding=false,aimLock=0;
 const aimBlocked=()=>!!cast||performance.now()<aimLock;
@@ -2896,18 +2899,18 @@ function tackleShop(){
  for(const [k,b] of Object.entries(BAITS))h+=row(`${b.name} (you have ${t.bait[k]})`,`${b.desc} · ${b.pack} for $${b.price}`,'Buy',`data-tk="bait:${k}"`,G.cash<b.price);
  h+='<li><b>Fishing rods</b></li>';
  for(const [k,r] of Object.entries(RODS).slice(1)){const own=t.rods.includes(k);h+=row(r.name,`Longer casts, stronger line · $${r.price}`,own?'Owned':'Buy',`data-tk="rod:${k}"`,own||G.cash<r.price);}
- h+='<li><b>Bags</b></li>';
- const now=BAGS[t.bag].size;
- for(const [k,b] of Object.entries(BAGS).slice(1))h+=row(b.name,`Carries ${b.size} · $${b.price}`,b.size<=now?'Owned':'Buy',`data-tk="bag:${k}"`,b.size<=now||G.cash<b.price);
+ h+='<li><b>Backpacks</b></li>';
+ const now=BAGS[t.bag]?.size||20;
+ for(const [k,b] of Object.entries(BAGS))h+=row(b.name,`Carries ${b.size}${b.price?' · $'+b.price:' · Included'}`,t.bag===k?'Equipped':b.size<=now?'Owned':'Buy',`data-tk="bag:${k}"`,b.size<=now||G.cash<b.price);
  return h;
 }
 function tackleBuy(code){
  const t=tk(),[kind,k]=code.split(':'),item=kind==='hooks'?HOOKS:{bait:BAITS,rod:RODS,bag:BAGS}[kind][k];
+ if(kind==='bag'){window._PH_BUY_PACK?.(k);menu();return;}
  if(G.cash<item.price)return;G.cash-=item.price;
  if(kind==='hooks')t.hooks+=HOOKS.pack;
  if(kind==='bait')t.bait[k]+=item.pack;
  if(kind==='rod'){t.rods.push(k);t.rod=k;}
- if(kind==='bag')t.bag=k;
  save();hud();menu();
 }
 const allFish=()=>{const all={...G.fish};for(const [k,n] of Object.entries(tk().fish))all[k]=(all[k]||0)+n;return all;};
@@ -4968,7 +4971,6 @@ const pick=(key,list)=>list.map((v,i)=>{const id=n=>`p:${G.truck}:${key}:${n}`,c
  put:()=>{const was=style()[key]||0;if(was)buy(id(was));if(i)buy(id(i));style()[key]=i;}};});
 const buy=(id,price)=>{if(!G.own.includes(id))G.own.push(id);};
 const BASECATS=()=>[['Paint',pick('paint',COLS)],...MORE.map(([l,k,list])=>[l,pick(k,list)]),['Wheels',pick('rim',RIMS)],['Stripes',pick('stripe',STRIPES)],['Roof lights',pick('lights',['Off','Light bar'])],['Exhaust',pick('stacks',['Standard','Twin stacks'])],['Spare wheel',pick('spare',['None','Fitted'])],['Flag',pick('flag',['None','Whip flag'])],
- ['Truck',[['pickup','Old pickup'],['t4x4','Trail 4x4'],['hauler','Heavy hauler']].map(([id,n])=>({name:n,price:id==='pickup'||has(id)?0:PRICE[id],on:()=>G.truck===id&&!G.fit.rare,put:()=>{if(id!=='pickup')buy(id);G.truck=id;delete G.fit.rare;}})).concat((G.rare||[]).map(id=>({name:'★ '+RARE[id][0],price:0,on:()=>G.fit.rare===id,put:()=>{G.truck='pickup';G.fit.rare=id;}})))],
  ['Trailer',TRAILERS.map(([name,price,id,cap])=>({name:id?`${name} (+${cap} space)`:name,price:!id||has(id)?0:price,on:()=>G.fit.trailer===id,put:()=>{if(id){buy(id);G.fit.trailer=id;}else delete G.fit.trailer;},
   ok:()=>Object.values(G.load).reduce((a,b)=>a+b,0)<=capacity()-({trail1:20,trail2:30,trail3:45}[G.fit.trailer]||0)+(cap||0)}))],
  ['Tyres and gear',ITEMS.filter(i=>i.tab==='Truck'&&!i.truck).map(i=>({name:i.name,price:has(i.id)?0:PRICE[i.id],on:()=>has(i.id),put:()=>buy(i.id)}))],
@@ -5037,7 +5039,7 @@ const draw=R.render.bind(R);R.render=(s,c)=>{if(open){const p=truck.position,w=i
  const cx=p.x+Math.sin(ang)*gd,cz=p.z+Math.cos(ang)*gd,cy=Math.max(ground(cx,cz)+1.4,p.y+Math.min(3.9,Math.max(2.1,d*.22)));
  c.position.set(cx,cy,cz);c.lookAt(p.x,p.y+1.45,p.z);
  c.setViewOffset(w,h,side?(ui.offsetWidth+8)/2:0,side?-top/2:(ui.offsetHeight+10-top)/2,w,h);}
- else if(c.view&&c.view.enabled)c.clearViewOffset();draw(s,c);};
+ else if(c.view&&c.view.enabled&&!window._PH_DEALER_OPEN)c.clearViewOffset();draw(s,c);};
 dress();}
 /* ===== easier menus: tabs inside each menu, and location buttons ===== */
 {const doors=document.createElement('div');doors.id='doors';doors.className='ui';document.body.appendChild(doors);
@@ -5117,7 +5119,7 @@ const css=document.createElement('style');css.textContent=`#gunshop{position:fix
 #gunshop section{background:rgba(255,255,255,.06);border-radius:10px;padding:10px;margin-top:10px}
 #gunshop p{margin:4px 0 8px;font-size:13px}#gunshop button{min-height:42px;margin:0 6px 6px 0;touch-action:manipulation}`;document.head.appendChild(css);
 function show(){const h=hk(),built=true,no=p=>G.cash<p?'disabled':'';
- pane.innerHTML=`<div><header><h1>Gun Store &amp; Outfitter</h1><button data-x="1">Close</button></header><p>Cash $${G.cash} · Ammo pack: ${(G.items?.ammo||0)} · Calls: ${(G.items?.call||0)} · Scent-Blocker: ${(G.items?.scent||0)}</p><section><b>Field Gear &amp; Supplies</b><p>Walk-in Outfitter counter — stocked for every map.</p><button data-fgear="ammo" ${no(28)}>Ammo Pack (×10) $28</button><button data-fgear="call" ${no(65)}>Deer/Elk Call $65</button><button data-fgear="scent" ${no(55)}>Scent-Blocker Spray $55</button></section>`+
+ pane.innerHTML=`<div><header><h1>Gun Store &amp; Outfitter</h1><button data-x="1">Close</button></header><p>Cash $${G.cash} · Ammo pack: ${(G.items?.ammo||0)} · Calls: ${(G.items?.call||0)} · Scent-Blocker: ${(G.items?.scent||0)}</p><section><b>Field Gear &amp; Supplies</b><p>Walk-in Outfitter counter — stocked for every map.</p><button data-fgear="ammo" ${no(28)}>Ammo Pack (×10) $28</button><button data-fgear="call" ${no(65)}>Deer/Elk Call $65</button><button data-fgear="scent" ${no(55)}>Scent-Blocker Spray $55</button></section><section><b>Backpack Capacity Tiers</b><p>Current: ${window._PH_BAGS?.[window._PH_BAG_TIER?.()]?.name||'Starter Pack'} (${window._PH_BAG_SIZE?.()||20} slots)</p>`+Object.entries(window._PH_BAGS||{}).map(([bk,b])=>{const curSz=window._PH_BAG_SIZE?.()||20,eq=window._PH_BAG_TIER?.()===bk;return `<button data-pack="${bk}" class="${eq?'on':''}" ${b.size<=curSz||G.cash<b.price?'disabled':''}>${b.name} (${b.size}) ${eq?'· Equipped':b.size<=curSz?'· Owned':'· $'+b.price}</button>`;}).join('')+`</section>`+
  Object.entries(GUNS).sort((a,b)=>a[1].price-b[1].price).map(([id,g])=>{const own=h.guns.includes(id);
   return `<section><b>${g.name}</b><p>Range ${g.range} m, power ${g.power}, noise ${g.noise}, reload ${g.reload??1.2} s</p>${own
   ?`<button data-carry="${id}" class="${h.sel===id?'on':''}">${h.sel===id?'Carrying':'Carry'}</button><p>Attachments for this weapon</p>`+Object.entries(UPS).filter(([u])=>!(u==='quiet'&&g.silent)).map(([u,[n,d,p]])=>h.ups[u]||h.att?.[id]?.[u]?`<button disabled>${n} fitted</button>`:`<button data-fit="${u}" data-on="${id}" ${no(p)} title="${d}">${n} $${p}</button>`).join('')
@@ -5127,6 +5129,7 @@ const openShop=()=>{stickX=stickY=0;for(const k in keys)keys[k]=false;pane.hidde
 pane.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,h=hk();
  if(d.x){pane.hidden=true;return;}
  if(d.carry)h.sel=d.carry;
+ if(d.pack){window._PH_BUY_PACK?.(d.pack);show();return;}
  if(d.fgear){const cost={ammo:28,call:65,scent:55}[d.fgear];if(cost&&G.cash>=cost){G.cash-=cost;const it=G.items??={};if(d.fgear==='ammo')it.ammo=(it.ammo||0)+10;else it[d.fgear]=(it[d.fgear]||0)+1;toast(d.fgear==='ammo'?'+10 ammo rounds':d.fgear==='call'?'Deer/Elk Call added to bag':'Scent-Blocker Spray added to bag');}}
  if(d.buy&&G.cash>=GUNS[d.buy].price){G.cash-=GUNS[d.buy].price;h.guns.push(d.buy);h.sel=d.buy;}
  if(d.fit&&G.cash>=UPS[d.fit][2]){G.cash-=UPS[d.fit][2];((h.att??={})[d.on]??={})[d.fit]=true;}
@@ -5162,9 +5165,21 @@ const tickK=tick;tick=function(dt){tickK(dt);at=null;
   b.mark.rotation.y+=dt*2;if(onFoot&&!scoped&&Math.hypot(b.x-man.x,b.z-man.z)<2.8)at=b;}
  window._PH_NEAR_CARCASS=!!at;
  btnC.hidden=!at;if(at)btnC.textContent=`Collect ${at.a[0].toLowerCase()}`;};}
-const stowK=stow;stow=function(){stowK();const bag=inBag(),st=stored();let n=0;for(const k in st){st[k]+=bag[k];n+=bag[k];bag[k]=0;}if(n){save();hud();toast('Bag emptied into the truck');}};
-const bagViewK=bagView;bagView=function(){bagViewK();const ke=!!window._PH_KNIFE_EQ?.();$('bagitems').insertAdjacentHTML('afterbegin',row('Hunting knife','Draws automatically when harvesting game',ke?'Stow':'Hold','data-knife-eq="1"',false)+row('Game',listOf({meat:inBag().meat,hides:inBag().hide,bones:inBag().bones}),'Carried','disabled',true));};
-$('bag').addEventListener('click',e=>{if(e.target.dataset.knifeEq){window._PH_SET_KNIFE_EQ?.(!window._PH_KNIFE_EQ?.());bagView();}});
+/* Unified walk-up & cab-entry bag-to-truck transfer */
+const _stashBagToTruck=(silent=false)=>{
+ const t=tk();let moved=0,leftMats=0;
+ for(const k in t.fish){G.fish??={};G.fish[k]=(G.fish[k]||0)+t.fish[k];moved+=t.fish[k];delete t.fish[k];}
+ for(const k in t.mats){const n=Math.max(0,Math.min(t.mats[k],capacity()-carried()));G.load[k]+=n;t.mats[k]-=n;moved+=n;leftMats+=t.mats[k];}
+ const bag=inBag(),st=stored();
+ for(const k in st){const v=bag[k]||0;if(v){st[k]+=v;if(k!=='hv')moved+=v;bag[k]=0;}}
+ if(moved){save();hud();if(!silent)toast(leftMats?`Stashed ${moved} items — truck bed full (${leftMats} left in bag)`:`Stashed ${moved} item${moved===1?'':'s'} into truck cargo`);}
+ else if(leftMats&&!silent){toast('Truck cargo bed is full!');}
+ return {moved,leftMats};
+};
+window._PH_STASH_BAG=_stashBagToTruck;
+stow=function(){_stashBagToTruck(false);};
+const bagViewK=bagView;bagView=function(){bagViewK();const ke=!!window._PH_KNIFE_EQ?.(),as=!!G.autoStash;$('bagitems').insertAdjacentHTML('afterbegin',row('Auto-Stash Near Truck',as?'On: unloads automatically behind truck bed':'Off: tap Stash in Truck at tailgate',as?'Turn off':'Turn on','data-auto-stash="1"',false)+row('Hunting knife','Draws automatically when harvesting game',ke?'Stow':'Hold','data-knife-eq="1"',false)+row('Game',listOf({meat:inBag().meat,hides:inBag().hide,bones:inBag().bones}),'Carried','disabled',true));};
+$('bag').addEventListener('click',e=>{if(e.target.dataset.knifeEq){window._PH_SET_KNIFE_EQ?.(!window._PH_KNIFE_EQ?.());bagView();}else if(e.target.dataset.autoStash){G.autoStash=!G.autoStash;save();toast('Auto-Stash Near Truck: '+(G.autoStash?'On':'Off'));bagView();}});
 /* ===== recipes, meals, bonuses, hunger and energy ===== */
 const BUFFS={speed:'faster walking',aim:'steadier aim',luck:'rarer fish bite more',power:'stronger shots',stamina:'energy drains slower'};
 /* name, ingredients, sell price, food, energy, bonus */
@@ -5312,7 +5327,7 @@ function progress(){const d=read(ps),fish=logOf(d),hunted=d?.hunt?.log||{},nf=SP
 /* interactive overhead map (drag pan, wheel/pinch zoom, 3D tilt & rotate) */
 function mapPage(){open(CUSTOM?CUSTOM.name:ARENA?(STUNT?'Stunt Valley':'Builder’s Meadow'):MAP4?'Frostbite Ridge':MAP3?'Grand Frontier':MAP2?'Red Canyon':'Pine Hollow',`<div id="mapstage" style="position:relative;overflow:hidden;border-radius:10px;border:2px solid #2b4a36;background:#0b140f;perspective:680px;touch-action:none;cursor:grab"><canvas width="274" height="300" style="display:block;width:100%;height:auto;transform-origin:center center;transition:transform .04s linear"></canvas></div>
  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0 4px"><button data-mp="in" aria-label="Zoom in">+</button><button data-mp="out" aria-label="Zoom out">−</button><button data-mp="left" aria-label="Rotate left">⟲</button><button data-mp="right" aria-label="Rotate right">⟳</button><button data-mp="tilt" aria-label="Toggle 3D tilt">3D</button><button data-mp="reset" aria-label="Reset map">⌖</button></div>
- <div class="two">${[['#f3efdd','Home cabin'],['#ffc56b','Garage'],['#ff6b4a','Gun Store'],['#66d18a','General Store'],['#e85d5d','Outfitter & Barber'],['#ffd24a','Bank & Assay'],['#ff9a2a','Gas & Repair'],['#ff5fa2','Fishing shack'],['#35e0ff','Stunt park / Pond'],['#38a9c2','Stream / Marsh'],['#e8d29a','Dry road (Easy)'],['#ff9f1c','Mud bog (Easy/Hard)'],['#ff3b30','Extreme mud & rock'],['#4a2d15','Deep swamp pit']].map(([c,n])=>`<p><i style="background:${c}"></i>${n}</p>`).join('')}</div>`);
+ <div class="two">${[['#f3efdd','Home cabin'],['#ffc56b','Garage'],['#38bdf8','Frontier Motors'],['#ff6b4a','Gun Store'],['#66d18a','General Store'],['#e85d5d','Outfitter & Barber'],['#ffd24a','Bank & Assay'],['#ff9a2a','Gas & Repair'],['#ff5fa2','Fishing shack'],['#35e0ff','Stunt park / Pond'],['#38a9c2','Stream / Marsh'],['#e8d29a','Dry road (Easy)'],['#ff9f1c','Mud bog (Easy/Hard)'],['#ff3b30','Extreme mud & rock'],['#4a2d15','Deep swamp pit']].map(([c,n])=>`<p><i style="background:${c}"></i>${n}</p>`).join('')}</div>`);
  const stage=$('mapstage'),cv=stage.querySelector('canvas'),q=cv.getContext('2d'),at=(x,z)=>[(x+W/2)*274/(W+EXT),(z+H/2)*300/H];q.drawImage(base,0,0);
  const tag=(txt,x,y,col='#f3efdd')=>{q.save();q.font='bold 8.5px system-ui,sans-serif';const w=q.measureText(txt).width+6;const px=Math.max(w/2+2,Math.min(272-w/2,x)),py=Math.max(8,Math.min(293,y));q.fillStyle='rgba(11,20,15,.88)';q.beginPath();q.roundRect?q.roundRect(px-w/2,py-5.5,w,11,3):q.rect(px-w/2,py-5.5,w,11);q.fill();q.strokeStyle=col;q.lineWidth=1;q.stroke();q.fillStyle=col;q.textAlign='center';q.textBaseline='middle';q.fillText(txt,px,py+.4);q.restore();};
  const markLbl=(type,x,z,c,l,name,dy=16)=>{const [px,py]=at(x,z);icon(q,type,px,py,c,l);if(name)tag(name,px,py+dy,c);};
@@ -5322,6 +5337,7 @@ function mapPage(){open(CUSTOM?CUSTOM.name:ARENA?(STUNT?'Stunt Valley':'Builder�
  markLbl('stunt',PARK.x,PARK.z,'#35e0ff','S','Stunt',16);
  const _ff=window._PH_FRONTIER;
  if(_ff){
+  if(_ff.dealer)markLbl('dealer',_ff.dealer.x,_ff.dealer.z,'#38bdf8','D','Motors',-16);
   if(_ff.gunStore)markLbl('gun',_ff.gunStore.x,_ff.gunStore.z,'#ff6b4a','O','Gun',-16);
   if(_ff.genStore)markLbl('store',_ff.genStore.x,_ff.genStore.z,'#66d18a','T','Store',16);
   if(_ff.barber)markLbl('barber',_ff.barber.x,_ff.barber.z,'#e85d5d','B','Outfitter',-16);
@@ -5764,7 +5780,12 @@ function apply(l=cur(),cloth=G.look?.cloth||''){
  long.visible=!ghOn&&style===1;tail.visible=!ghOn&&style===2;messy.visible=!ghOn&&style===4;messy.children.forEach((m,i)=>m.visible=!ghOn&&(hat===3||i>3));top.visible=!ghOn&&style!==3&&hat===3;
  parts.beard.forEach(m=>m.visible=!ghOn&&val(l,'beard')===0);parts.hat.forEach(m=>m.visible=!ghOn&&hat===0);cap.visible=!ghOn&&hat===1;beanie.visible=!ghOn&&hat===2;boonie.visible=!ghOn&&hat===4;
  parts.pack.forEach(m=>m.visible=pk===0);
- for(const k in opts)for(const i in opts[k])opts[k][i].forEach(g=>g.visible=!(k==='jacket'&&(clothOn||ghOn))&&!(k==='beard'&&ghOn)&&+i===val(l,k));}
+ for(const k in opts)for(const i in opts[k])opts[k][i].forEach(g=>g.visible=!(k==='jacket'&&(clothOn||ghOn))&&!(k==='beard'&&ghOn)&&+i===val(l,k));
+ const pkScale=window._PH_PACK_SCALE?.()||1;
+ const scalePackMesh=m=>{if(!m?.isMesh)return;const b=(m.userData._pkBase??={sx:m.scale.x,sy:m.scale.y,sz:m.scale.z,py:m.position.y,pz:m.position.z});if(b.pz>=0)return;m.scale.set(b.sx*pkScale,b.sy*pkScale,b.sz*pkScale);m.position.z=-0.23+(b.pz+0.23)*pkScale;m.position.y=1.25+(b.py-1.25)*(1+(pkScale-1)*0.45);};
+ parts.pack.forEach(scalePackMesh);
+ for(const gi of [2,3])for(const grp of (opts.pack[gi]||[]))grp.children.forEach(scalePackMesh);}
+window._PH_APPLY_PACK_SCALE=()=>apply();
 window._PH_GHILLIE=()=>val(cur(),'ghillie')===1;
 const dressC=dress;dress=function(){dressC();apply();};apply();
 /* a standing copy of the character wearing any look (preview and co-op friends) */
@@ -8375,8 +8396,26 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
   clearZone(GEN_STORE.x + 6.8, GEN_STORE.z - 5.8, 4.0);
   const BARBER = { x: YARD.x - 62, z: YARD.z - 18, face: 0 };
   const BANK = { x: YARD.x - 50, z: YARD.z + 26, face: Math.PI };
+  const DEALER = (() => {
+    const tries = [
+      { x: YARD.x - 70, z: YARD.z + 4, face: Math.PI / 2 },
+      { x: YARD.x - 68, z: YARD.z + 14, face: Math.PI / 2 },
+      { x: YARD.x - 48, z: YARD.z + 2, face: Math.PI / 2 },
+      { x: YARD.x - 66, z: YARD.z - 2, face: Math.PI / 2 }
+    ];
+    for (const c of tries) {
+      if (Math.hypot(c.x - GUN_STORE.x, c.z - GUN_STORE.z) >= 18 &&
+          Math.hypot(c.x - GEN_STORE.x, c.z - GEN_STORE.z) >= 18 &&
+          Math.hypot(c.x - BARBER.x, c.z - BARBER.z) >= 16 &&
+          Math.hypot(c.x - BANK.x, c.z - BANK.z) >= 16 &&
+          ground(c.x, c.z) > WATER + 0.5) return c;
+    }
+    return tries[0];
+  })();
+  avoidList.push([DEALER.x, DEALER.z, 18]);
   clearZone(BARBER.x, BARBER.z, 9.5);
   clearZone(BANK.x, BANK.z, 10.5);
+  clearZone(DEALER.x, DEALER.z, 14.0);
 
   /* Shared central dirt plaza pad inside the U-shaped frontier town square */
   const addDirtPad = (x, z, w, d, rot = 0) => {
@@ -8765,6 +8804,61 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     for (const lx of [-2.8, 0, 2.8]) solids.push({ x: BANK.x - lx, z: BANK.z + 0.2, r: 2.0 });
   }
 
+  /* --- 3e. Frontier Motors Dealership & Fleet Lot (open canopy + sales office + showroom turntable) --- */
+  const DEALER_PAD = {
+    x: DEALER.x + Math.sin(DEALER.face) * 2.8,
+    z: DEALER.z + Math.cos(DEALER.face) * 2.8,
+    y: ground(DEALER.x + Math.sin(DEALER.face) * 2.8, DEALER.z + Math.cos(DEALER.face) * 2.8) + 0.14
+  };
+  {
+    const g = new THREE.Group();
+    const dy = ground(DEALER.x, DEALER.z);
+    g.position.set(DEALER.x, dy, DEALER.z);
+    g.rotation.y = DEALER.face;
+    scene.add(g);
+    const STEEL = 0x26313a, TRIM = 0xdbe4ea, ACCENT = 0x2b8ec2, CONC = 0x6f7579;
+    /* Wide gravel/concrete lot pad */
+    box(13.8, 0.22, 11.4, CONC, 0, 0.06, 2.0, g);
+    /* Painted fleet stall stripes */
+    for (const sx of [-4.6, -2.0, 2.0, 4.6]) box(0.14, 0.03, 4.6, 0xf2d159, sx, 0.18, 3.3, g);
+    /* Raised circular showroom turntable pad right beneath the canopy */
+    const turnPad = cyl(3.4, 3.55, 0.14, 24, 0x3b444b, 0, 0.14, 2.8, g);
+    turnPad.receiveShadow = true;
+    cyl(3.48, 3.48, 0.04, 24, 0x38bdf8, 0, 0.21, 2.8, g);
+    /* Back glass-front sales office */
+    box(11.6, 3.9, 4.0, 0x3d4852, 0, 2.1, -2.0, g);
+    box(11.75, 0.55, 4.12, ACCENT, 0, 3.85, -2.0, g);
+    box(1.35, 2.35, 0.18, 0x252c31, 0, 1.35, 0.04, g);
+    for (const wx of [-3.3, 3.3]) {
+      box(3.8, 2.1, 0.18, TRIM, wx, 1.65, 0.02, g);
+      box(3.45, 1.78, 0.22, 0xffe8b5, wx, 1.65, 0.04, g);
+    }
+    /* Open-front steel canopy so the showroom camera never clips */
+    for (const px of [-5.8, -2.0, 2.0, 5.8]) box(0.28, 4.25, 0.28, STEEL, px, 2.28, 6.4, g);
+    for (const px of [-5.8, 5.8]) box(0.24, 4.25, 0.24, STEEL, px, 2.28, 0.3, g);
+    box(12.6, 0.34, 7.6, STEEL, 0, 4.5, 3.0, g);
+    box(12.8, 0.28, 0.28, ACCENT, 0, 4.58, 6.72, g);
+    if (BIOME.snowCap) box(12.7, 0.22, 10.6, 0xedf4fa, 0, 4.78, 1.4, g);
+    /* Crisp Dealership Roof Sign */
+    const dSign = new THREE.Mesh(new THREE.BoxGeometry(7.2, 1.32, 0.26), mkSignTex('FRONTIER MOTORS', '#13222e', '#38bdf8', 'DEALERSHIP & FLEET LOT'));
+    dSign.position.set(0, 5.38, 6.66); g.add(dSign);
+    /* Canopy pennant banner line */
+    const pCols = [0x38bdf8, 0xf2c14e, 0xf3efdd, 0xe85d5d];
+    for (let i = 0; i < 11; i++) {
+      const px = -5.0 + i * 1.0;
+      const flag = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.48, 3), mat(pCols[i % pCols.length]));
+      flag.rotation.x = Math.PI; flag.position.set(px, 4.18, 6.52); g.add(flag);
+    }
+    /* Warm overhead canopy lights */
+    for (const lx of [-3.6, 0, 3.6]) addLantern(g, lx, 4.12, 3.1, 0xfff0c8, false);
+    /* Only add collision along the back office wall so players can drive onto the open display lot */
+    for (const lx of [-4.2, -1.4, 1.4, 4.2]) {
+      const sx = DEALER.x + Math.cos(DEALER.face) * lx - Math.sin(DEALER.face) * 2.1;
+      const sz = DEALER.z - Math.sin(DEALER.face) * lx - Math.cos(DEALER.face) * 2.1;
+      solids.push({ x: sx, z: sz, r: 2.0 });
+    }
+  }
+
   /* --- 4. Biome accents & lanterns on Lakeside Bait & Tackle Shack --- */
   {
     const sy = ground(SHACK.x, SHACK.z), sg = new THREE.Group();
@@ -9057,6 +9151,12 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
       h.push(li('Sleeping Bag', 'Quick field rest anywhere from your bag.', (it.bedroll || 0) ? 'Owned' : 'Buy $90', 'buyBedroll', !!(it.bedroll || 0) || G.cash < 90));
       h.push(li('Camp Tent Kit', 'Full pitchable camp tent & cooking fire.', G.campKit ? 'Owned' : 'Buy $250', 'buyTent', !!G.campKit || G.cash < 250));
       h.push(li('Portable Lantern', 'Warm glowing hand lantern for night exploration.', (it.lantern || 0) ? 'Owned' : 'Buy $75', 'buyLantern', !!(it.lantern || 0) || G.cash < 75));
+      h.push(`<li><b>Backpack Upgrades</b><em>${window._PH_BAGS?.[window._PH_BAG_TIER?.()]?.name || 'Starter Pack'} (${window._PH_BAG_SIZE?.() || 20})</em><p>Larger packs carry more timber, stone, meat, hides, bones &amp; fish.</p></li>`);
+      for (const [bk, b] of Object.entries(window._PH_BAGS || {})) {
+        const curSz = window._PH_BAG_SIZE?.() || 20, eq = window._PH_BAG_TIER?.() === bk;
+        const lbl = eq ? 'Equipped' : b.size <= curSz ? 'Owned' : `Buy $${b.price}`;
+        h.push(`<li><b>${b.name} (${b.size} slots)</b><button data-fa="buyPack" data-pk="${bk}" ${b.size <= curSz || G.cash < b.price ? 'disabled' : ''}>${lbl}</button><p>${b.price ? `Upgrade backpack capacity to ${b.size}` : 'Default starter pack'}</p></li>`);
+      }
       modal.innerHTML = `<div class="sheet"><header><h1>General Store &amp; Trading Post</h1><button data-fa="close">Close</button></header><p style="margin:6px 0;font-size:13px">Cash: <b>$${G.cash}</b> · ${BIOME.name} Outpost</p><ul>${h.join('')}</ul></div>`;
     } else if (activeShop === 'gas') {
       const f = getFuel(), c = getCond(), refCost = Math.max(0, Math.ceil((100 - f) * 0.4)), repCost = Math.max(0, Math.ceil((100 - c) * 0.45));
@@ -9115,6 +9215,7 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     if (a === 'buyBedroll' && !it.bedroll && G.cash >= 90) { G.cash -= 90; it.bedroll = 1; toast('Sleeping Bag added to bag'); }
     if (a === 'buyTent' && !G.campKit && G.cash >= 250) { G.cash -= 250; G.campKit = true; toast('Camp Tent Kit added to bag'); }
     if (a === 'buyLantern' && !it.lantern && G.cash >= 75) { G.cash -= 75; it.lantern = 1; it.lanternOn = 1; toast('Portable Lantern equipped!'); }
+    if (a === 'buyPack') { const pk = e.target.closest('button')?.dataset?.pk; if (pk) window._PH_BUY_PACK?.(pk); renderShop(); return; }
     if (a === 'refuel') { const cost = Math.max(0, Math.ceil((100 - getFuel()) * 0.4)); if (G.cash >= cost) { G.cash -= cost; setFuel(100); warnedLow = 100; toast('Tank filled to 100%!'); } }
     if (a === 'repair') { const cost = Math.max(0, Math.ceil((100 - getCond()) * 0.45)); if (G.cash >= cost) { G.cash -= cost; setCond(100); toast('Truck repaired to 100%!'); } }
     if (a === 'coffee' && G.cash >= 12) { G.cash -= 12; const n = needs(); n.energy = Math.min(100, n.energy + 55); n.health = Math.min(100, (n.health ?? 100) + 10); toast('Hot coffee! Energy +55'); }
@@ -9133,6 +9234,10 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
   /* Context-sensitive door buttons for General Store, Outfitter & Barber, Frontier Bank & Gas Stations */
   const atBarber = () => onFoot && inLocalBox(BARBER, man.x, man.z, 4.6, -2.5, 5.6);
   const atBank = () => onFoot && inLocalBox(BANK, man.x, man.z, 5.0, -2.5, 5.8);
+  const atDealer = () => {
+    const p = onFoot ? man : car;
+    return inLocalBox(DEALER, p.x, p.z, 8.2, -1.5, 9.2);
+  };
   const curGameDay = () => Math.floor((Date.now() / 1000 / 720 * 24 + (typeof hourShift === 'number' ? hourShift : 0)) / 24);
   const genBtn = document.createElement('button'); genBtn.textContent = 'General Store'; genBtn.hidden = true;
   genBtn.onclick = () => { activeShop = 'gen'; modal.hidden = false; renderShop(); };
@@ -9142,7 +9247,145 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
   bankBtn.onclick = () => { activeShop = 'bank'; modal.hidden = false; renderShop(); };
   const gasBtn = document.createElement('button'); gasBtn.textContent = 'Gas & Repair'; gasBtn.hidden = true;
   gasBtn.onclick = () => { activeGas = nearGas(); if (!activeGas) return; activeShop = 'gas'; modal.hidden = false; renderShop(); };
-  $('doors').append(genBtn, barberBtn, bankBtn, gasBtn);
+  /* --- Frontier Motors Showroom & Fleet Dealership UI + Turntable Camera --- */
+  const dealerCss = document.createElement('style');
+  dealerCss.textContent = `#dealerui{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:460px;margin:auto;z-index:5;background:rgba(13,24,31,.94);border:1px solid #38bdf866;color:#f3efdd;border-radius:14px;padding:10px;display:grid;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.5)}#dealerui[hidden]{display:none}#dealerui header{display:flex;justify-content:space-between;align-items:center}#dealerui h2{margin:0;font-size:17px;color:#7dd3fc}#dealerui .dtabs,#dealerui .dchips,#dealerui .dacts{display:flex;gap:6px;flex-wrap:wrap}#dealerui .dchips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}#dealerui button{min-height:40px;padding:7px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:#1b303c;color:#f3efdd;font-weight:600;cursor:pointer;white-space:nowrap;touch-action:manipulation}#dealerui button.on{background:#38bdf8;color:#08202c;border-color:#7dd3fc}#dealerui button:disabled{opacity:.48;cursor:default}#dealerui p{margin:0;font-size:12px;opacity:.88}`;
+  document.head.appendChild(dealerCss);
+  const dealerUI = document.createElement('div'); dealerUI.id = 'dealerui'; dealerUI.hidden = true; document.body.appendChild(dealerUI);
+  const STD_FLEET = [['pickup','Old pickup','Dependable work truck & cargo hauler'],['t4x4','Trail 4x4','Lifted agile trail & mud runner'],['hauler','Heavy hauler','6×6 heavy cargo & towing powerhouse']];
+  let dealerOpen = false, dealerTab = 'showroom', dealerSel = { id: 'pickup', rare: false }, dealerOrig = null, dealerSpin = 0.55, dealerDrag = null;
+  const applyFleet = (id, isRare) => { if (isRare) { G.truck = 'pickup'; G.fit.rare = id; } else { G.truck = id; delete G.fit.rare; } dress(); };
+  const isDrivingSel = () => dealerSel.rare ? G.fit.rare === dealerSel.id : (dealerOrig?.rare ? false : (dealerSel.id === (dealerOrig?.truck || 'pickup')));
+  const isOwnedSel = () => dealerSel.rare ? (G.rare || []).includes(dealerSel.id) : (dealerSel.id === 'pickup' || has(dealerSel.id));
+  const previewDealer = () => { applyFleet(dealerSel.id, dealerSel.rare); };
+  const renderDealer = () => {
+    const rares = G.rare || [];
+    const list = dealerTab === 'showroom'
+      ? STD_FLEET.map(([id, n, desc]) => ({ id, name: n, desc, rare: false, own: id === 'pickup' || has(id), price: id === 'pickup' ? 0 : PRICE[id] }))
+      : rares.map(id => ({ id, name: '★ ' + (RARE[id]?.[0] || id), desc: 'Restored Barn-Find in your permanent fleet', rare: true, own: true, price: 0 }));
+    if (dealerTab === 'showroom' && !list.some(v => !dealerSel.rare && v.id === dealerSel.id)) dealerSel = { id: list[0].id, rare: false };
+    if (dealerTab === 'fleet' && rares.length && !list.some(v => dealerSel.rare && v.id === dealerSel.id)) dealerSel = { id: list[0].id, rare: true };
+    const cur = list.find(v => v.id === dealerSel.id && v.rare === dealerSel.rare) || null;
+    const isAct = cur && (cur.rare ? dealerOrig?.rare === cur.id : (!dealerOrig?.rare && (dealerOrig?.truck || 'pickup') === cur.id));
+    const craftIt = cur && !cur.rare && !cur.own ? ITEMS.find(i => i.id === cur.id && i.cost) : null;
+    const canCraft = craftIt && (craftIt.need || []).every(has) && Object.entries(craftIt.cost).every(([k, n]) => (G.store?.[k] || 0) >= n);
+    dealerUI.innerHTML = `<header><h2>Frontier Motors</h2><span style="font-size:12px">Cash $${G.cash.toLocaleString()}</span></header>`
+      + `<div class="dtabs"><button data-dt="showroom" class="${dealerTab === 'showroom' ? 'on' : ''}">Showroom (${STD_FLEET.length})</button><button data-dt="fleet" class="${dealerTab === 'fleet' ? 'on' : ''}">Barn-Find Fleet (${rares.length})</button></div>`
+      + (list.length
+        ? `<div class="dchips">${list.map(v => {
+            const on = cur && v.id === cur.id && v.rare === cur.rare;
+            const badge = v.own ? (v.rare ? 'Fleet' : 'Owned') : `$${v.price.toLocaleString()}`;
+            return `<button data-dv="${v.id}" data-dr="${v.rare ? 1 : 0}" class="${on ? 'on' : ''}">${v.name} · ${badge}</button>`;
+          }).join('')}</div><p>${cur ? cur.desc : ''} · Drag screen above to spin preview</p>`
+        : `<p>No restored Barn-Find vehicles yet. Tow rare wrecks to the Mechanic's Garage to restore and unlock them in your fleet!</p>`)
+      + `<div class="dacts"><button data-da="close">Close</button>`
+      + (cur ? (cur.own
+          ? `<button data-da="drive" class="on" ${isAct ? 'disabled' : ''}>${isAct ? 'Currently Driving' : 'Drive Now'}</button>`
+          : `<button data-da="buy" class="on" ${G.cash < cur.price ? 'disabled' : ''}>Buy · $${cur.price.toLocaleString()}</button>${craftIt ? `<button data-da="craft" ${canCraft ? '' : 'disabled'}>Build (${Object.entries(craftIt.cost).map(([k, n]) => `${n} ${k}`).join(', ')})</button>` : ''}`)
+        : '')
+      + `</div>`;
+  };
+  const openDealer = () => {
+    if (!playing || over) return;
+    closeShop(); $('menu').hidden = true; $('bag').hidden = true;
+    for (const k in keys) keys[k] = false; stickX = stickY = 0; car.v = car.vx = car.vz = 0;
+    dealerOrig = { truck: G.truck || 'pickup', rare: G.fit.rare || null };
+    dealerTab = dealerOrig.rare ? 'fleet' : 'showroom';
+    dealerSel = dealerOrig.rare ? { id: dealerOrig.rare, rare: true } : { id: dealerOrig.truck, rare: false };
+    dealerSpin = 0.55; dealerOpen = true; window._PH_DEALER_OPEN = true;
+    document.body.classList.add('scoped'); dealerUI.hidden = false;
+    previewDealer(); renderDealer();
+  };
+  const closeDealer = () => {
+    if (!dealerOpen) return;
+    dealerOpen = false; window._PH_DEALER_OPEN = false; dealerUI.hidden = true; document.body.classList.remove('scoped');
+    if (dealerOrig) applyFleet(dealerOrig.rare || dealerOrig.truck, !!dealerOrig.rare);
+    hud(); snap = true;
+  };
+  dealerUI.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset;
+    if (d.da === 'close') { closeDealer(); return; }
+    if (d.dt) {
+      dealerTab = d.dt;
+      if (dealerTab === 'showroom') dealerSel = { id: dealerOrig?.rare ? 'pickup' : (dealerOrig?.truck || 'pickup'), rare: false };
+      else if ((G.rare || []).length) dealerSel = { id: dealerOrig?.rare || G.rare[0], rare: true };
+      if (dealerTab === 'showroom' || (G.rare || []).length) previewDealer();
+      renderDealer(); return;
+    }
+    if (d.dv !== undefined) {
+      dealerSel = { id: d.dv, rare: d.dr === '1' };
+      previewDealer(); renderDealer(); return;
+    }
+    if (d.da === 'drive') {
+      if (!isOwnedSel()) return;
+      dealerOrig = dealerSel.rare ? { truck: 'pickup', rare: dealerSel.id } : { truck: dealerSel.id, rare: null };
+      applyFleet(dealerSel.id, dealerSel.rare); save(); hud();
+      toast('Swapped to ' + (dealerSel.rare ? RARE[dealerSel.id][0] : STD_FLEET.find(x => x[0] === dealerSel.id)?.[1] || dealerSel.id));
+      renderDealer(); return;
+    }
+    if (d.da === 'buy' && !dealerSel.rare) {
+      const p = PRICE[dealerSel.id] || 0;
+      if (has(dealerSel.id) || G.cash < p) return;
+      G.cash -= p; G.own.push(dealerSel.id);
+      dealerOrig = { truck: dealerSel.id, rare: null };
+      applyFleet(dealerSel.id, false); save(); hud();
+      toast('Purchased ' + (STD_FLEET.find(x => x[0] === dealerSel.id)?.[1] || dealerSel.id) + '!');
+      renderDealer(); return;
+    }
+    if (d.da === 'craft' && !dealerSel.rare) {
+      const it = ITEMS.find(i => i.id === dealerSel.id && i.cost);
+      if (!it || has(it.id) || !(it.need || []).every(has) || !Object.entries(it.cost).every(([k, n]) => (G.store?.[k] || 0) >= n)) return;
+      for (const k in it.cost) G.store[k] -= it.cost[k];
+      G.own.push(it.id);
+      dealerOrig = { truck: dealerSel.id, rare: null };
+      applyFleet(dealerSel.id, false); save(); hud();
+      toast('Built & delivered ' + it.name + '!');
+      renderDealer();
+    }
+  };
+  addEventListener('pointerdown', e => { if (dealerOpen && !dealerUI.contains(e.target)) dealerDrag = e.clientX; });
+  addEventListener('pointerup', () => { dealerDrag = null; });
+  addEventListener('pointermove', e => { if (dealerOpen && dealerDrag !== null) { dealerSpin += (e.clientX - dealerDrag) * 0.012; dealerDrag = e.clientX; } });
+  const driveDealer = drive; drive = function(dt) { if (!dealerOpen) driveDealer(dt); };
+  const drawDealer = R.render.bind(R);
+  R.render = (s, c) => {
+    if (dealerOpen) {
+      const w = innerWidth, h = innerHeight, bar = $('top').getBoundingClientRect(), top = Math.max(0, bar.bottom);
+      const trailerObj = scene.getObjectByName('trailer');
+      const savedP = truck.position.clone(), savedR = truck.rotation.y, savedV = truck.visible, savedPV = person.visible, savedRV = trailerObj ? trailerObj.visible : false;
+      try {
+        truck.position.set(DEALER_PAD.x, DEALER_PAD.y, DEALER_PAD.z);
+        truck.rotation.y = DEALER.face + dealerSpin;
+        truck.visible = true; person.visible = false; if (trailerObj) trailerObj.visible = false;
+        const dist = Math.max(9.2, Math.min(13.5, h > w ? 11.8 : 9.8));
+        const fx = Math.sin(DEALER.face), fz = Math.cos(DEALER.face);
+        const cx = DEALER_PAD.x + fx * dist, cz = DEALER_PAD.z + fz * dist;
+        c.position.set(cx, DEALER_PAD.y + 2.65, cz);
+        c.lookAt(DEALER_PAD.x, DEALER_PAD.y + 1.35, DEALER_PAD.z);
+        c.setViewOffset(w, h, 0, (dealerUI.offsetHeight + 12 - top) / 2, w, h);
+        drawDealer(s, c);
+      } finally {
+        truck.position.copy(savedP); truck.rotation.y = savedR; truck.visible = savedV; person.visible = savedPV; if (trailerObj) trailerObj.visible = savedRV;
+        if (c.view && c.view.enabled) c.clearViewOffset();
+      }
+      return;
+    }
+    drawDealer(s, c);
+  };
+  const dealerBtn = document.createElement('button'); dealerBtn.textContent = 'Frontier Motors'; dealerBtn.hidden = true;
+  dealerBtn.style.cssText = 'background:#38bdf8;color:#08202c;font-weight:700';
+  dealerBtn.onclick = openDealer;
+  const stashBtn = document.createElement('button'); stashBtn.id = 'stashbtn'; stashBtn.textContent = 'Stash in Truck'; stashBtn.hidden = true;
+  stashBtn.style.cssText = 'background:#66d18a;color:#0f2016;font-weight:700';
+  stashBtn.onclick = () => { window._PH_STASH_BAG?.(false); };
+  let autoStashCd = 0;
+  const nearTruckBed = () => {
+    if (!onFoot || !playing) return false;
+    const rx = car.x - Math.sin(car.a) * 2.0, rz = car.z - Math.cos(car.a) * 2.0;
+    return Math.hypot(man.x - rx, man.z - rz) <= 4.5;
+  };
+  $('doors').append(genBtn, barberBtn, bankBtn, gasBtn, dealerBtn, stashBtn);
 
   /* Add quick Refuel/Repair rows inside Garage (YARD) menu too */
   const menuF = menu;
@@ -9236,12 +9479,23 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
         save();
       }
     }
-    const uiClear = playing && !over && !scoped && modal.hidden && $('menu').hidden && $('bag').hidden;
+    if (dealerOpen && (!playing || over)) closeDealer();
+    const uiClear = playing && !over && !scoped && !dealerOpen && modal.hidden && $('menu').hidden && $('bag').hidden;
     genBtn.hidden = !uiClear || !onFoot || !atGenStore();
     barberBtn.hidden = !uiClear || !onFoot || !atBarber();
     bankBtn.hidden = !uiClear || !onFoot || !atBank();
     gasBtn.hidden = !uiClear || !nearGas() || (!onFoot && Math.abs(car.v) > 4);
+    dealerBtn.hidden = !uiClear || !atDealer() || (!onFoot && Math.abs(car.v) > 4);
     lureBtn.hidden = !(uiClear && onFoot && crouched && (G.items?.call || 0) > 0);
+    if (autoStashCd > 0) autoStashCd = Math.max(0, autoStashCd - dt);
+    const bagCount = window._PH_BAG_USED?.() || 0, atBed = onFoot && nearTruckBed() && bagCount > 0;
+    if (uiClear && atBed && G.autoStash && autoStashCd <= 0) {
+      const res = window._PH_STASH_BAG?.(false);
+      autoStashCd = (res && res.leftMats > 0 && res.moved === 0) ? 3.5 : 1.2;
+    }
+    const bagLeft = window._PH_BAG_USED?.() || 0;
+    stashBtn.hidden = !(uiClear && onFoot && nearTruckBed() && bagLeft > 0);
+    if (!stashBtn.hidden) stashBtn.textContent = `Stash in Truck (${bagLeft})`;
 
     /* Bottom-center Mini Vehicle Dashboard Cluster whenever seated in a vehicle */
     const showVeh = playing && !onFoot && !scoped && !over && $('menu').hidden && $('bag').hidden;
@@ -9295,6 +9549,7 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     icon(mini, 'store', ...at(GEN_STORE.x, GEN_STORE.z), '#66d18a', 'T');
     icon(mini, 'barber', ...at(BARBER.x, BARBER.z), '#e85d5d', 'B');
     icon(mini, 'bank', ...at(BANK.x, BANK.z), '#ffd24a', '$');
+    icon(mini, 'dealer', ...at(DEALER.x, DEALER.z), '#38bdf8', 'D');
     for (const st of GAS_STATIONS) icon(mini, 'fuel', ...at(st.x, st.z), '#ff9a2a');
   };
 
@@ -9304,9 +9559,10 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     genStore: GEN_STORE,
     barber: BARBER,
     bank: BANK,
+    dealer: DEALER,
     gasStations: GAS_STATIONS,
     getFuel, setFuel, getCond, setCond, burnFuel,
-    atGunStore, atGenStore, nearGas, atCabinFoot
+    atGunStore, atGenStore, nearGas, atCabinFoot, atDealer, openDealer
   };
 }
 
