@@ -3444,7 +3444,7 @@ const caught=()=>SPECIES.filter(f=>tk().log[f[0]]).length,bagged=()=>GAME.filter
 const TROPHIES=[['Angler: 5 fish species','lake',caught,5],['River expert: 12 fish species','pearl',caught,12],['Master angler: every fish','golden',caught,SPECIES.length],
  ['Tracker: 5 animal species','wood',bagged,5],['Woodsman: 12 animal species','autumn',bagged,12],['Legend hunter: every animal','snow',bagged,GAME.length],
  ['Helping hand: 3 jobs','blaze',()=>G.jobsDone||0,3],['Trusted local: 10 jobs','camot',()=>G.jobsDone||0,10],['Town hero: 20 jobs','gold',()=>G.jobsDone||0,20]];
-let unlocked=id=>TROPHIES.some(t=>t[1]===id&&t[2]()>=t[3]);
+let unlocked=id=>!!G.allUnlocked||TROPHIES.some(t=>t[1]===id&&t[2]()>=t[3]);
 const tally=j=>(j.fish?tk().log:hk().log)[j.species||j.name]||0;
 
 const escJ=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7696,7 +7696,27 @@ const tools={
  'Full Vitals'(){Object.assign(needs(),{health:100,food:100,energy:100});save();hud();toast('Dev: health, food and energy full');},
  'Spawn Animal'(){animal(false);},
  'Spawn Predator'(){animal(true);},
- 'Calm Predators'(){if(guest()){toast('The Host controls wildlife');return;}for(const b of beasts)if(BITE[b.a[0]]){b.chase=false;b.calm=60;b.flee=4;b.h=Math.atan2(b.x-me().x,b.z-me().z);}toast('Dev: predators calmed for 1 minute');}
+ 'Calm Predators'(){if(guest()){toast('The Host controls wildlife');return;}for(const b of beasts)if(BITE[b.a[0]]){b.chase=false;b.calm=60;b.flee=4;b.h=Math.atan2(b.x-me().x,b.z-me().z);}toast('Dev: predators calmed for 1 minute');},
+ 'Unlock All'(){
+  const addOwn=id=>{if(id&&!G.own.includes(id))G.own.push(id);};
+  for(const it of ITEMS)addOwn(it.id);
+  for(const m of MODS)addOwn(m.id);
+  for(const tr of ['trail1','trail2','trail3'])addOwn(tr);
+  for(const tk_ of ['pickup','t4x4','hauler'])for(const i of [1,2,3])addOwn(`p:${tk_}:roof:${i}`);
+  G.tier={engine:3,trans:3,susp:3,tyre:3,gear:3};
+  G.rare=[...new Set([...(G.rare||[]),...Object.keys(RARE)])];
+  const h=hk();h.guns=[...new Set([...(h.guns||[]),...Object.keys(GUNS)])];
+  h.ups??={};for(const u of Object.keys(UPS))h.ups[u]=true;
+  const it=G.items??={};it.ammo=Math.max(it.ammo||0,200);it.call=Math.max(it.call||0,10);it.scent=Math.max(it.scent||0,10);it.jerry=Math.max(it.jerry||0,10);it.repair=Math.max(it.repair||0,10);it.bedroll=1;it.lantern=1;
+  const t=tk();t.rods=[...new Set([...(t.rods||[]),...Object.keys(RODS)])];t.hooks=Math.max(t.hooks||0,99);
+  for(const k of Object.keys(BAITS))t.bait[k]=Math.max(t.bait[k]||0,50);
+  const maxBag=Object.keys(BAGS).reduce((a,b)=>BAGS[b].size>BAGS[a].size?b:a,'pockets');t.bag=maxBag;G.packTier=maxBag;
+  G.campKit=true;G.allUnlocked=true;
+  G.won=[...new Set([...(G.won||[]),...Object.keys(LOOKS)])];
+  G.pets??={};for(const pid of ['cat','lab','hound','fox','wolf','raccoon','monkey','bird','sloth'])if(!(pid in G.pets))G.pets[pid]=false;
+  G.cash=Math.max(G.cash||0,100000);
+  G.store.wood=Math.max(G.store.wood||0,200);G.store.stone=Math.max(G.store.stone||0,200);G.store.scrap=Math.max(G.store.scrap||0,200);G.store.engine=Math.max(G.store.engine||0,50);
+  save();dress();hud();window._PH_APPLY_PACK_SCALE?.();toast('Dev: Everything unlocked & cash topped up!');}
 };
 /* panel */
 let showFps=false;try{showFps=localStorage.getItem('pineShowFps')==='1';}catch(e){}
@@ -7714,7 +7734,7 @@ function start(){if(on)return;on=true;const sec=$('devsecret');if(sec)sec.remove
  for(const ev of ['pointerdown','pointermove','pointerup','wheel'])p.addEventListener(ev,e=>e.stopPropagation());
  const row=(title,kind,names)=>`<b>${title}</b><div>${names.map(n=>`<button data-${kind}="${n}">${n}</button>`).join('')}</div>`;
  const uOn=!!window._PH_ULTRA;
- p.innerHTML='<b id="devfps">FPS: …</b>'+row('Graphics & Debug','dev',window._PH_IS_PC?[`Ultra Graphics: ${uOn?'On':'Off'}`,`Show FPS: ${showFps?'On':'Off'}`]:[`Show FPS: ${showFps?'On':'Off'}`])+row('Vehicle','dev',['Call Truck','Find Barn-Find'])+row('Survival & wildlife','dev',['Full Vitals','Spawn Animal','Spawn Predator','Calm Predators'])+row('Building','dev',['Free Build: Off'])+row('Weather','wx',['Cycle Weather'])+row('Resources','give',['+50 Wood/Stone/Scrap','+$1,000 Cash'])+row('Teleport','warp',Object.keys(SPOTS))+row('God toggles','god',['No-Clip / Fly','3x Speed'])+row('Time of day','time',Object.keys(TIMES));
+ p.innerHTML='<b id="devfps">FPS: …</b>'+row('Graphics & Debug','dev',window._PH_IS_PC?[`Ultra Graphics: ${uOn?'On':'Off'}`,`Show FPS: ${showFps?'On':'Off'}`]:[`Show FPS: ${showFps?'On':'Off'}`])+row('Vehicle','dev',['Call Truck','Find Barn-Find'])+row('Testing','dev',['Unlock All'])+row('Survival & wildlife','dev',['Full Vitals','Spawn Animal','Spawn Predator','Calm Predators'])+row('Building','dev',['Free Build: Off'])+row('Weather','wx',['Cycle Weather'])+row('Resources','give',['+50 Wood/Stone/Scrap','+$1,000 Cash'])+row('Teleport','warp',Object.keys(SPOTS))+row('God toggles','god',['No-Clip / Fly','3x Speed'])+row('Time of day','time',Object.keys(TIMES));
  if(uOn&&window._PH_IS_PC)p.querySelector('[data-dev^="Ultra"]')?.classList.add('on');
  if(showFps)p.querySelector('[data-dev^="Show FPS"]')?.classList.add('on');
  document.body.append(b,p);b.onclick=()=>p.hidden=!p.hidden;
@@ -8706,11 +8726,11 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     for (const bx of [-3.6, -2.8, 3.6]) cyl(0.46, 0.46, 1.05, 8, 0x7c502c, bx, 0.75, 1.4, g);
     box(1.15, 0.95, 1.0, 0xa87c4a, 2.7, 0.7, 1.3, g);
     box(0.85, 0.72, 0.8, 0x8f663a, 2.7, 1.5, 1.3, g);
-    /* Relocate the existing 3D Contract Board right outside the General Store boardwalk! */
+    /* Relocate the existing 3D Contract Board cleanly beside the General Store, clear of its wall & roof overhang */
     if (contractBoardG) {
       const c = Math.cos(GEN_STORE.face), s = Math.sin(GEN_STORE.face);
-      const bx = GEN_STORE.x + 5.8 * c + 3.2 * s;
-      const bz = GEN_STORE.z - 5.8 * s + 3.2 * c;
+      const bx = GEN_STORE.x + 9.6 * c + 4.6 * s;
+      const bz = GEN_STORE.z - 9.6 * s + 4.6 * c;
       contractBoardG.position.set(bx, ground(bx, bz), bz);
       contractBoardG.rotation.y = GEN_STORE.face;
       if (contractBoardSolid) { contractBoardSolid.x = bx; contractBoardSolid.z = bz; }
