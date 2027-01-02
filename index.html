@@ -73,6 +73,40 @@ body.foot #look{display:block}body.foot #pedal{display:none}
 .short{color:#ff9f8a}
 button:disabled{opacity:.4}
 em{color:var(--accent);font-style:normal;font-weight:600}
+/* === Unified touch-friendly shop & menu styling === */
+.ph-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+.ph-tabs button,#tabs button{flex:1 1 auto;min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid rgba(243,239,221,.18);background:rgba(255,255,255,.07);color:#f3efdd;font-weight:600;font-size:13.5px;touch-action:manipulation;cursor:pointer}
+.ph-tabs button.on,#tabs button.sel{background:var(--accent);color:#1b1408;border-color:#ffd24a}
+.ph-pill{display:inline-flex;align-items:center;justify-content:center;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap;line-height:1.25}
+.ph-pill.owned{background:#234d34;color:#8ef0b0;border:1px solid #48b87366}
+.ph-pill.equipped{background:#ffd24a;color:#1b1408;border:1px solid #ffe48a}
+.ph-pill.buy{background:#2a4254;color:#93d7ff;border:1px solid #38bdf866}
+.ph-pill.sell{background:#4f3a18;color:#ffd27a;border:1px solid #e8a84c66}
+.ph-pill.locked{background:rgba(255,255,255,.09);color:#b7bfb9;border:1px solid rgba(255,255,255,.14)}
+.ph-row-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ph-bank-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.ph-bank-card{background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;text-align:center;border:1px solid rgba(243,239,221,.12)}
+.ph-bank-card small{display:block;font-size:11.5px;opacity:.78;margin-bottom:2px}
+.ph-bank-card strong{font-size:20px;color:#f3efdd;font-variant-numeric:tabular-nums}
+.ph-bank-card.vault strong{color:#ffd24a}
+.ph-bank-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ph-bank-btns button{min-height:48px;font-size:14px;font-weight:700;border-radius:11px;border:1px solid rgba(243,239,221,.16);background:rgba(255,255,255,.09);color:#f3efdd;touch-action:manipulation}
+.ph-bank-btns button.dep{background:#1f4c36;border-color:#48b87366;color:#d6ffe4}
+.ph-bank-btns button.wd{background:#4a3b18;border-color:#e8a84c66;color:#fff0c4}
+#items li{padding:11px 10px;border-top:none;background:rgba(255,255,255,.055);border-radius:11px;margin-bottom:7px;gap:4px 10px}
+#items li.head{background:transparent;padding:8px 2px 2px;margin:6px 0 2px;font-size:13px;color:var(--accent)}
+#items li.off{display:none}
+#items button{min-height:44px;min-width:86px;padding:8px 13px;border-radius:10px;font-weight:700;font-size:13.5px;touch-action:manipulation}
+#items button.is-own{background:#234d34;color:#8ef0b0;opacity:1}
+#items button.is-eq{background:#ffd24a;color:#1b1408;opacity:1}
+#items button.is-buy{background:#2f789e;color:#f3fbff}
+#items button.is-sell{background:#c98d28;color:#1b1408}
+#shopModal button{min-height:44px;min-width:88px;padding:8px 13px;border-radius:10px;font-weight:700;font-size:13.5px;touch-action:manipulation}
+#shopModal button.is-own{background:#234d34;color:#8ef0b0;opacity:1}
+#shopModal button.is-eq{background:#ffd24a;color:#1b1408;opacity:1}
+#shopModal button.is-buy{background:#2f789e;color:#f3fbff}
+#shopModal button.is-sell{background:#c98d28;color:#1b1408}
+#shopModal header button,#sheet header button,#gunshop header button{min-height:44px;min-width:80px;border-radius:10px;font-weight:700}
 #view{touch-action:none}
 #bagbtn{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(250px + env(safe-area-inset-bottom,0px))}
 #fish{touch-action:none}
@@ -635,7 +669,7 @@ const OLD_TRAILS=0,OLD_MUD=0;
 const atFord=(x,z)=>!ARENA&&fords.some(f=>Math.abs(x-f.x)<5&&Math.abs(z-f.z)<10);
 const YARD={x:186,z:72},PARK={x:240,z:240,r:48,y:.6},SHACK={x:20,z:-68};
 const inBog=(x,z)=>BOGS.some(b=>Math.hypot(x-b[0],z-b[1])<b[2]*1.3);
-const inTownSquare=(x,z,pad=0)=>!ARENA&&CUSTOM?.id!==7&&x>=YARD.x-84-pad&&x<=YARD.x+12+pad&&Math.abs(z-YARD.z)<=34+pad;
+const inTownSquare=(x,z,pad=0)=>!ARENA&&CUSTOM?.id!==7&&x>=YARD.x-84-pad&&x<=YARD.x+18+pad&&Math.abs(z-YARD.z)<=34+pad;
 const nearBuilding=(x,z,pad=0)=>{
  if(Math.hypot(x-CABIN.x,z-CABIN.z)<24+pad||Math.hypot(x-YARD.x,z-YARD.z)<18+pad||Math.hypot(x-SHACK.x,z-SHACK.z)<15+pad||Math.hypot(x-PARK.x,z-PARK.z)<PARK.r+4+pad)return true;
  if(Math.hypot(x-(YARD.x-21),z-YARD.z)<26+pad||inTownSquare(x,z,pad))return true;
@@ -1047,7 +1081,7 @@ if(!ARENA&&CUSTOM&&climbs.length&&!(Array.isArray(CUSTOM.rockCrawls)&&CUSTOM.roc
   else if(Math.hypot(x-PARK.x,z-PARK.z)<PARK.r&&w>=0)c.set(tm==='snow'?0x7d848c:rnd()<.5?0x8a8478:0x7d776b);
   else if(w<0)c.set(atFord(x,z)?0xa8a48c:tm==='canyon'?0x8c7856:tm==='snow'?0x7b9fb4:0x6f7f5a);
   else if(w<2.2)c.set(tm==='snow'?0x98a6b2:tm==='canyon'?0xc99c6b:0xb7a467);
-  else if(Math.hypot(x-YARD.x,z-YARD.z)<16||inTownSquare(x,z,-2))c.set(tm==='snow'?0x858d94:0x968566);
+  else if(Math.hypot(x-YARD.x,z-YARD.z)<19||inTownSquare(x,z,2))c.set(tm==='snow'?0x858d94:tm==='canyon'?[0xc49564,0xb88959][rnd()*2|0]:[0x9a8868,0x8f7d5f,0xa39272][rnd()*3|0]);
   else if(mudPools.some(m=>Math.hypot(x-m.x,z-m.z)<m.r*1.18))c.set([0x2d1b0c,0x3a2411,0x462d16][rnd()*3|0]);
   else if(mudPools.some(m=>Math.hypot(x-m.x,z-m.z)<m.r*1.42))c.set([0x5a3e22,0x674728,0x4d341b][rnd()*3|0]);
   else if(climbD(x,z)<4.1&&mainD(x,z)>5.0&&!nearBuilding(x,z,1))c.set([0x29180a,0x34200e,0x211308][rnd()*3|0]);
@@ -1665,7 +1699,7 @@ for(const b of document.querySelectorAll('[data-k]')){
 {const st=document.getElementById('stick'),kn=document.getElementById('knob');let tid=null,pid=null,ox=0,oy=0;const m=42,R=62;
  window._PH_STICK_ID=null;
  const hide=()=>{tid=null;pid=null;window._PH_STICK_ID=null;stickX=stickY=0;kn.style.transform='';st.classList.remove('on');};
- const canStick=(target,cx,cy)=>playing&&!over&&!document.body.classList.contains('scoped')&&$('menu').hidden&&$('bag').hidden&&(!document.getElementById('pause')||document.getElementById('pause').hidden)&&(!document.getElementById('shopModal')||document.getElementById('shopModal').hidden)&&target&&target.id==='view'&&cx<innerWidth*.45&&cy>innerHeight*.22;
+ const canStick=(target,cx,cy)=>playing&&!over&&!document.body.classList.contains('scoped')&&$('menu').hidden&&$('bag').hidden&&(!document.getElementById('pause')||document.getElementById('pause').hidden)&&(!document.getElementById('shopModal')||document.getElementById('shopModal').hidden)&&(!document.getElementById('devpane')||document.getElementById('devpane').hidden)&&target&&target.id==='view'&&cx<innerWidth*.45&&cy>innerHeight*.22;
  const begin=(cx,cy)=>{ox=cx;oy=cy;st.style.left=(ox-R)+'px';st.style.top=(oy-R)+'px';kn.style.transform='';stickX=stickY=0;st.classList.add('on');};
  const update=(cx,cy)=>{const dx=cx-ox,dy=cy-oy,d=Math.hypot(dx,dy);if(d<.001){kn.style.transform='';stickX=stickY=0;return;}const ux=dx/d,uy=dy/d,kd=Math.min(d,m);kn.style.transform=`translate(${ux*kd}px,${uy*kd}px)`;const stickMag=d>=m?1.0:d/m;if(stickMag<.12){stickX=stickY=0;}else{stickX=ux*stickMag;stickY=uy*stickMag;}};
  const findTouch=(list,id)=>{for(let i=0;i<list.length;i++)if(list[i].identifier===id)return list[i];return null;};
@@ -2389,13 +2423,19 @@ function buildLine(it){
  return `<p class="cost">Or build from cabin stores: ${costText(it.cost)}</p>${miss.length?`<p class="short">To build, first: ${miss.map(m=>ITEMS.find(i=>i.id===m).name).join(', ')}</p>`:''}<p><button data-buy="${it.id}" ${can?'':'disabled'}>Build</button></p>`;
 }
 const gearRow=(line,id)=>has(id)?line:line.replace('</li>',buildLine(ITEMS.find(i=>i.id===id))+'</li>');
+const shopBtn=(lbl,attr,dis,cls='')=>`<button ${attr} ${cls?`class="${cls}"`:''} ${dis?'disabled':''}>${lbl}</button>`;
 function shop(){
- let h=row('Sell carried load',`Worth $${loadValue()}`,'Sell','data-sell="1"',!loadValue());
+ const lv=loadValue();
+ let h=`<li><div class="ph-row-head"><b>Sell carried load</b><span class="ph-pill ${lv>0?'sell':'locked'}">${lv>0?'$'+lv:'Empty'}</span></div>${shopBtn(lv>0?'Sell $'+lv:'Nothing','data-sell="1"',!lv,lv>0?'is-sell':'')}<p>Turn in wood, stone, scrap &amp; engine parts for cash.</p></li>`;
  h+='<li><b>Tyres and gear</b></li>';
- for(const it of ITEMS.filter(i=>i.tab==='Truck'&&!i.truck))h+=gearRow(row(it.name,`${it.desc} · $${PRICE[it.id]}`,has(it.id)?'Owned':'Buy',`data-gear="${it.id}"`,has(it.id)||G.cash<PRICE[it.id]),it.id);
+ for(const it of ITEMS.filter(i=>i.tab==='Truck'&&!i.truck)){const own=has(it.id),pr=PRICE[it.id];
+  const pill=own?'<span class="ph-pill owned">Owned</span>':`<span class="ph-pill buy">$${pr}</span>`;
+  h+=gearRow(`<li><div class="ph-row-head"><b>${it.name}</b>${pill}</div>${shopBtn(own?'Owned':`Buy $${pr}`,`data-gear="${it.id}"`,own||G.cash<pr,own?'is-own':'is-buy')}<p>${it.desc}</p></li>`,it.id);}
  for(const k in SLOTS){h+=`<li><b>${SLOTS[k]}</b></li>`;
   for(const m of MODS.filter(m=>m.slot===k)){const own=G.own.includes(m.id),on=fitted(m.id);
-   h+=row(m.name,`${m.desc}${own?'':` · $${m.price}`}`,on?'Remove':own?'Fit':'Buy',`data-mod="${m.id}"`,!own&&G.cash<m.price);}}
+   const pill=on?'<span class="ph-pill equipped">Equipped</span>':own?'<span class="ph-pill owned">Owned</span>':`<span class="ph-pill buy">$${m.price}</span>`;
+   const lbl=on?'Equipped':own?'Equip':`Buy $${m.price}`;
+   h+=`<li><div class="ph-row-head"><b>${m.name}</b>${pill}</div>${shopBtn(lbl,`data-mod="${m.id}"`,!own&&G.cash<m.price,on?'is-eq':own?'is-own':'is-buy')}<p>${m.desc}</p></li>`;}}
  return h;
 }
 function menu(){
@@ -2667,9 +2707,9 @@ addEventListener('pagehide',keepPos);
 /* the driver, on foot */
 const man={x:0,z:0,a:0,step:0};let onFoot=false;
 const person=new THREE.Group(),legs=[],arms=[];person.visible=false;scene.add(person);
-for(const x of [-.2,.2]){const l=new THREE.Group();l.position.set(x,.85,0);person.add(l);box(.26,.85,.3,0x2f3e55,0,-.42,0,l);legs.push(l);}
-for(const x of [-.47,.47]){const l=new THREE.Group();l.position.set(x,1.55,0);person.add(l);box(.18,.75,.22,0xc0442e,0,-.32,0,l);arms.push(l);}
-box(.72,.8,.42,0xc0442e,0,1.25,0,person);box(.42,.42,.42,0xe0b08a,0,1.88,0,person);box(.66,.1,.66,0x5c3f26,0,2.12,0,person);box(.4,.22,.4,0x5c3f26,0,2.25,0,person);box(.55,.6,.25,0x55603f,0,1.3,-.32,person);
+for(const x of [-.2,.2]){const l=new THREE.Group();l.position.set(x,.85,0);person.add(l);box(.27,.44,.29,0x2f3e55,0,-.22,0,l);box(.25,.30,.27,0x2f3e55,0,-.56,0,l);legs.push(l);}
+for(const x of [-.47,.47]){const l=new THREE.Group();l.position.set(x,1.55,0);person.add(l);box(.22,.16,.24,0xc0442e,0,-.04,0,l);box(.19,.36,.22,0xc0442e,0,-.24,0,l);arms.push(l);}
+box(.72,.78,.42,0xc0442e,0,1.26,0,person);box(.68,.16,.38,0x2f3e55,0,.81,0,person);cyl(.11,.13,.15,7,0xe0b08a,0,1.67,0,person);box(.42,.42,.42,0xe0b08a,0,1.89,0,person);box(.72,.08,.72,0x5c3f26,0,2.11,0,person);box(.43,.21,.44,0x5c3f26,0,2.24,0,person);box(.38,.06,.38,0x5c3f26,0,2.35,0,person);box(.56,.60,.25,0x55603f,0,1.28,-.335,person);
 const me=()=>onFoot?man:car;
 /* camera stick: left/right swings the view round, up/down tilts it */
 let camYaw=0,camPitch=0,lookX=0,lookY=0,driveYaw=0,drivePitch=0,camZoom=1,camHeld=0,running=false,crouched=false,jumpY=0,jumpV=0,feet=null,buildFloor=null,buildWall=null;
@@ -2776,7 +2816,7 @@ $('bookbtn').innerHTML=fishPic('Rainbow trout',true)+'<span>Fish collection</spa
 $('bookbtn').onclick=()=>{const m=SAVE.match(/\d$/);bookSlot=m?+m[0]:1;bookView();$('book').hidden=false;$('book').scrollTop=0;};
 $('bookclose').onclick=()=>$('book').hidden=true;
 $('booktabs').onclick=e=>{const n=e.target.dataset.slot;if(n){bookSlot=+n;bookView();}};
-const rod=new THREE.Group();person.add(rod);rod.position.set(-.45,1.65,.55);rod.rotation.x=.95;cyl(.03,.06,2.4,5,0x3d2616,0,1.1,0,rod);rod.visible=false;
+const rod=new THREE.Group();arms[0].add(rod);rod.position.set(0,-.60,.06);rod.rotation.x=1.80;cyl(.03,.06,2.4,5,0x3d2616,0,1.1,0,rod);rod.visible=false;
 const bob=add(new THREE.SphereGeometry(.22,8,6),0xff3b30,0,0,0),fline=add(new THREE.BoxGeometry(.03,.03,1),0xf3efdd,0,0,0);bob.visible=fline.visible=false;
 let cast=null,deckSpot=()=>null; /* set by the boat code */
 function findWater(){for(const off of [0,.4,-.4,.8,-.8,1.3,-1.3,2,-2,2.7,-2.7,3.14])for(let d=2.5;d<=7;d+=1.5){const a=man.a+off,x=man.x+Math.sin(a)*d,z=man.z+Math.cos(a)*d;if(ground(x,z)<WATER-.15)return{x,z,a};}return null;}
@@ -2901,13 +2941,17 @@ $('bag').addEventListener('click',e=>{const d=e.target.dataset,t=tk();
 /* tackle counter at the fishing shack */
 function tackleShop(){
  const t=tk();let h='<li><b>Tackle</b></li>';
- h+=row(`Hooks (you have ${t.hooks})`,`${HOOKS.pack} for $${HOOKS.price}`,'Buy','data-tk="hooks"',G.cash<HOOKS.price);
- for(const [k,b] of Object.entries(BAITS))h+=row(`${b.name} (you have ${t.bait[k]})`,`${b.desc} · ${b.pack} for $${b.price}`,'Buy',`data-tk="bait:${k}"`,G.cash<b.price);
+ h+=`<li><div class="ph-row-head"><b>Hooks ×${HOOKS.pack}</b><span class="ph-pill buy">$${HOOKS.price}</span><span class="ph-pill owned">Have ${t.hooks}</span></div><button data-tk="hooks" class="is-buy" ${G.cash<HOOKS.price?'disabled':''}>Buy $${HOOKS.price}</button><p>Stock up on fishing hooks.</p></li>`;
+ for(const [k,b] of Object.entries(BAITS))h+=`<li><div class="ph-row-head"><b>${b.name} ×${b.pack}</b><span class="ph-pill buy">$${b.price}</span><span class="ph-pill owned">Have ${t.bait[k]}</span></div><button data-tk="bait:${k}" class="is-buy" ${G.cash<b.price?'disabled':''}>Buy $${b.price}</button><p>${b.desc}</p></li>`;
  h+='<li><b>Fishing rods</b></li>';
- for(const [k,r] of Object.entries(RODS).slice(1)){const own=t.rods.includes(k);h+=row(r.name,`Longer casts, stronger line · $${r.price}`,own?'Owned':'Buy',`data-tk="rod:${k}"`,own||G.cash<r.price);}
+ for(const [k,r] of Object.entries(RODS).slice(1)){const own=t.rods.includes(k),eq=t.rod===k;
+  const pill=eq?'<span class="ph-pill equipped">Equipped</span>':own?'<span class="ph-pill owned">Owned</span>':`<span class="ph-pill buy">$${r.price}</span>`;
+  h+=`<li><div class="ph-row-head"><b>${r.name}</b>${pill}</div><button data-tk="rod:${k}" class="${eq?'is-eq':own?'is-own':'is-buy'}" ${own||G.cash<r.price?'disabled':''}>${eq?'Equipped':own?'Owned':`Buy $${r.price}`}</button><p>Longer casts, stronger line</p></li>`;}
  h+='<li><b>Backpacks</b></li>';
  const now=BAGS[t.bag]?.size||20;
- for(const [k,b] of Object.entries(BAGS))h+=row(b.name,`Carries ${b.size}${b.price?' · $'+b.price:' · Included'}`,t.bag===k?'Equipped':b.size<=now?'Owned':'Buy',`data-tk="bag:${k}"`,b.size<=now||G.cash<b.price);
+ for(const [k,b] of Object.entries(BAGS)){const eq=t.bag===k,own=b.size<=now;
+  const pill=eq?'<span class="ph-pill equipped">Equipped</span>':own?'<span class="ph-pill owned">Owned</span>':`<span class="ph-pill buy">$${b.price}</span>`;
+  h+=`<li><div class="ph-row-head"><b>${b.name} (${b.size} slots)</b>${pill}</div><button data-tk="bag:${k}" class="${eq?'is-eq':own?'is-own':'is-buy'}" ${own||G.cash<b.price?'disabled':''}>${eq?'Equipped':own?'Owned':`Buy $${b.price}`}</button><p>${b.price?`Expand cooler &amp; pack capacity to ${b.size}`:'Included starter pack'}</p></li>`;}
  return h;
 }
 function tackleBuy(code){
@@ -3368,6 +3412,7 @@ function addFish(){const p=me();for(let n=0;n<30;n++){const r=6+Math.random()*75
  const tail=new THREE.Group();tail.position.z=-.55*s;g.add(tail);
  const fin=add(CONE,col,0,0,-.18*s,tail);fin.rotation.x=Math.PI/2;fin.scale.set(.2*s,.36*s,.04*s);fin.material=skin;
  shoal.push({g,tail,skin,col,x,z,h:Math.random()*6.3,v:.8+Math.random()*1.4,t:Math.random()*9,jump:0});return;}}
+const _waterTint=new THREE.Color(0x06404a);
 function swim(dt){
  for(let i=shoal.length-1;i>=0;i--){const f=shoal[i];if(Math.hypot(f.x-me().x,f.z-me().z)>100){scene.remove(f.g);f.skin.dispose();shoal.splice(i,1);}}
  if(shoal.length<(FAST?12:30))addFish();
@@ -3376,7 +3421,7 @@ function swim(dt){
   if(wet(x+Math.sin(f.h),z+Math.cos(f.h))){f.x=x;f.z=z;}else f.h+=dt*5;
   if(f.jump<=0&&Math.random()<dt*.012)f.jump=1;
   f.jump=Math.max(0,f.jump-dt*1.3);const up=Math.sin((1-f.jump)*Math.PI)*(f.jump>0?1.3:0);
-  const out=f.jump>0;f.g.position.set(f.x,WATER+.015+up,f.z);f.g.scale.y=out?1:.04;f.skin.opacity=out?1:.4;f.skin.color.set(f.col);if(!out)f.skin.color.lerp(new THREE.Color(0x06404a),.65);f.g.rotation.set(f.jump>0?(.5-f.jump)*1.8:0,f.h,0,'YXZ');f.tail.rotation.y=Math.sin(f.t*9)*.45;}}
+  const out=f.jump>0;f.g.position.set(f.x,WATER+.015+up,f.z);f.g.scale.y=out?1:.04;f.skin.opacity=out?1:.4;f.skin.color.set(f.col);if(!out)f.skin.color.lerp(_waterTint,.65);f.g.rotation.set(f.jump>0?(.5-f.jump)*1.8:0,f.h,0,'YXZ');f.tail.rotation.y=Math.sin(f.t*9)*.45;}}
 const tick1=tick;tick=function(dt){tick1(dt);swim(dt);};
 /* ===== tidier mobile screen: rarely used buttons sit behind "More" ===== */
 {const bar=$('btns'),more=document.createElement('button');more.id='more';more.textContent='More';$('build').after(more);
@@ -3782,7 +3827,7 @@ function checkJobs(dt){
 
 /* clothes and a carried gun on the character */
 const shirt=person.children.flatMap(o=>o.isMesh?[o]:o.children).filter(m=>m.material===mat(0xc0442e)||m.material===mat(0x2f3e55)).map(m=>[m,m.material]);
-const held=new THREE.Group();person.add(held);held.position.set(-.46,1.41,.65);held.rotation.set(.08,0,0);held.scale.setScalar(1.12);
+const held=new THREE.Group();arms[0].add(held);held.position.set(0,-.62,.06);held.rotation.set(1.05,0,0);held.scale.setScalar(1.08);
 function buildWeaponMesh(id){
  const g=new THREE.Group(),mList=[];
  const mk=(w,h,d,c,x,y,z,isM=false)=>{const o=box(w,h,d,c,x,y,z,g);if(isM){o.userData.origMat=o.material;mList.push(o);}return o;};
@@ -3892,7 +3937,7 @@ function wear(){const l=G.look??={};for(const [list,id] of [[shirt,l.cloth],[met
 const dress0=dress;dress=function(){dress0();wear();};dress();
 
 let jt=0;const tick2=tick;tick=function(dt){tick2(dt);
- if(_knifeT>0){_knifeT=Math.max(0,_knifeT-dt);if(onFoot&&_knifeT>.7){arms[0].rotation.x=-1.55+Math.sin(_knifeT*18)*.45;}}
+ if(_knifeT>0)_knifeT=Math.max(0,_knifeT-dt);
  const atTool=window._PH_AT_TOOL?.()||'';
  const chopNow=window._PH_CHOP_SWING?.()&&atTool;
  const fishNow=!!(cast||rod.visible);
@@ -3900,16 +3945,25 @@ let jt=0;const tick2=tick;tick=function(dt){tick2(dt);
  window._PH_HELD_KEY=wantId;
  if(wantId!==heldId)equipWeaponMesh(wantId);
  held.visible=onFoot&&!!wantId&&!(wantId==='rod'&&rod.visible);
- if(wantId==='axe'||wantId==='pick'){
-  const sw=window._PH_SWING_VAL?.()||0;
-  held.position.set(-.48,1.43+sw*.45,.61);
-  held.rotation.set(-sw*2.15+.25,0,0);
- }else if(wantId==='knife'){
-  held.position.set(-.46,1.45,.63);
-  held.rotation.set(_knifeT>.7?Math.sin(_knifeT*18)*.55:.05,0,0);
- }else{
-  held.position.set(-.46,1.41,.65);
-  held.rotation.set(.08,0,0);
+ if(onFoot&&wantId&&!(typeof MP!=='undefined'&&MP?.ridingId)){
+  const sw=Math.sin(man.step||0)*.7;
+  if(wantId==='rod'){
+   if(rod.visible){arms[0].rotation.x=-.85;rod.position.set(0,-.60,.06);rod.rotation.set(1.80,0,0);}
+   else{arms[0].rotation.x=-.85-sw*.18;held.position.set(0,-.60,.06);held.rotation.set(.85,0,0);}
+  }else if(wantId==='axe'||wantId==='pick'){
+   const chSw=window._PH_SWING_VAL?.()||0;
+   if(!chopNow)arms[0].rotation.x=-.65-sw*.32;
+   held.position.set(0,-.62,.06);
+   held.rotation.set(chopNow?.45-chSw*.25:.65,0,0);
+  }else if(wantId==='knife'){
+   arms[0].rotation.x=_knifeT>.7?(-1.55+Math.sin(_knifeT*18)*.45):(-.95-sw*.22);
+   held.position.set(0,-.62,.05);
+   held.rotation.set(.98,0,0);
+  }else{
+   arms[0].rotation.x=-1.05-sw*.12;
+   held.position.set(0,-.62,.06);
+   held.rotation.set(1.05,0,0);
+  }
  }
  const aj=activeJob();if(aj&&aj.type==='expedition'&&playing&&aj.rem>0)aj.rem=Math.max(0,aj.rem-dt);
  if((jt+=dt)>0.4){const step=jt;jt=0;checkJobs(0);}};
@@ -4611,12 +4665,15 @@ const grass=patch(1600,tuft,TH.grass),flowers=[patch(150,bloom,0xfff2a0),patch(1
 const hash=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v);},d=new THREE.Object3D();
 let lx=1e9,lz=1e9;
 function plant(px,pz){lx=px;lz=pz;let n=0;const f=[0,0],ci=Math.round(px/2),cj=Math.round(pz/2);
+ const dlr=window._PH_FRONTIER?.dealer;
+ const isBlocked=(gx,gz)=>{
+  const onDlr=dlr&&Math.abs(gx-(dlr.x+Math.sin(dlr.face||0)*3.8))<11.5&&Math.abs(gz-(dlr.z+Math.cos(dlr.face||0)*3.8))<11.5;
+  return inTownSquare(gx,gz,4)||Math.hypot(gx-YARD.x,gz-YARD.z)<19||!!onDlr;
+ };
  for(let i=ci-20;i<ci+20;i++)for(let j=cj-20;j<cj+20;j++){const h=hash(i,j),x=i*2+hash(j,i)*1.8,z=j*2+h*1.8,y=ground(x,z);
-  const dlr=window._PH_FRONTIER?.dealer;
-  const onDealerPad=dlr&&Math.abs(x-(dlr.x+Math.sin(dlr.face||0)*3.8))<10.5&&Math.abs(z-(dlr.z+Math.cos(dlr.face||0)*3.8))<10.5;
-  if(y<WATER+.25||y>12||trailD(x,z)<3.2||inMud(x,z)||outerD(x,z)<4.5||climbD(x,z)<4.7||Math.hypot(x-CABIN.x,z-CABIN.z)<9||inTownSquare(x,z,2)||onDealerPad)continue;
+  if(y<WATER+.25||y>12||trailD(x,z)<3.2||inMud(x,z)||outerD(x,z)<4.5||climbD(x,z)<4.7||Math.hypot(x-CABIN.x,z-CABIN.z)<9||isBlocked(x,z))continue;
   d.position.set(x,y,z);d.rotation.y=h*6;d.scale.setScalar(.6+hash(i+9,j)*.9);d.updateMatrix();grass.setMatrixAt(n++,d.matrix);
-  if(h<.09){const k=h<.045?0:1;if(f[k]<150){d.position.x+=.5;d.updateMatrix();flowers[k].setMatrixAt(f[k]++,d.matrix);}}}
+  if(h<.09&&!isBlocked(x+.5,z)){const k=h<.045?0:1;if(f[k]<150){d.position.x+=.5;d.updateMatrix();flowers[k].setMatrixAt(f[k]++,d.matrix);}}}
  [grass,...flowers].forEach((m,i)=>{m.count=i?f[i-1]:n;m.instanceMatrix.needsUpdate=true;});}
 let was=null,wasG=null,wasU=null;const draw=R.render.bind(R);
 R.render=(s,c)=>{const u=!!window._PH_ULTRA,best=u||!FAST;
@@ -5056,9 +5113,9 @@ const shopB=mk('Garage'),shackB=mk('Tackle shop'),cabinB=mk('Cabin');doors.appen
 const tabs=document.createElement('div');tabs.id='tabs';$('items').before(tabs);
 const chosen={};
 function tabify(){
- const title=document.querySelector('#sheet h1').textContent,first=title==='Cabin'?'Build':'Sell',groups=[];let cur=first;
+ const title=document.querySelector('#sheet h1').textContent,first=title==='Cabin'?'Build':title==='Garage'?'Service':'Sell Fish',groups=[];let cur=first;
  for(const li of [...$('items').children]){
-  if(!li.querySelector('button,p')&&li.querySelector('b')){const n=li.querySelector('b').textContent;cur=Object.values(SLOTS).includes(n)?'Mods':n;li.className='head';if(cur!=='Mods')li.hidden=true;}
+  if(!li.querySelector('button,p')&&li.querySelector('b')){const n=li.querySelector('b').textContent;cur=Object.values(SLOTS).includes(n)?'Upgrades':n==='Tyres and gear'?'Gear':n==='Fishing rods'?'Rods':n;li.className='head';if(cur!=='Upgrades')li.hidden=true;}
   let grp=cur;
   if(title==='Cabin'){const n=li.querySelector('b')?.textContent;if(li.querySelector('[data-drive]'))grp='Vehicles';else if(ITEMS.some(i=>i.tab==='Cabin'&&i.name===n))grp='Build';}
   if(!groups.includes(grp))groups.push(grp);li.dataset.group=grp;}
@@ -5121,21 +5178,31 @@ GUNS.shot.wide=true;GUNS.bow.silent=true;
 Object.assign(UPS,{ammo:['Heavy rounds','+35% stopping power',300],action:['Quick action','40% faster reload',240]});
 const att=k=>!!((k==='stock'&&buff('aim'))||hk().ups[k]||hk().att?.[hk().sel]?.[k]);
 {const pane=document.createElement('div');pane.id='gunshop';pane.hidden=true;document.body.appendChild(pane);
-const css=document.createElement('style');css.textContent=`#gunshop{position:fixed;inset:0;z-index:5;background:#17281d;color:#f3efdd;overflow-y:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+const css=document.createElement('style');css.textContent=`#gunshop{position:fixed;inset:0;z-index:5;background:#17281d;color:#f3efdd;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px))}
 #gunshop[hidden]{display:none}#gunshop>div{max-width:460px;margin:auto}
-#gunshop header{display:flex;justify-content:space-between;align-items:center}#gunshop h1{margin:0;font-size:22px}
-#gunshop section{background:rgba(255,255,255,.06);border-radius:10px;padding:10px;margin-top:10px}
-#gunshop p{margin:4px 0 8px;font-size:13px}#gunshop button{min-height:42px;margin:0 6px 6px 0;touch-action:manipulation}`;document.head.appendChild(css);
-function show(){const h=hk(),built=true,no=p=>G.cash<p?'disabled':'';
- pane.innerHTML=`<div><header><h1>Gun Store &amp; Outfitter</h1><button data-x="1">Close</button></header><p>Cash $${G.cash} · Ammo pack: ${(G.items?.ammo||0)} · Calls: ${(G.items?.call||0)} · Scent-Blocker: ${(G.items?.scent||0)}</p><section><b>Field Gear &amp; Supplies</b><p>Walk-in Outfitter counter — stocked for every map.</p><button data-fgear="ammo" ${no(28)}>Ammo Pack (×10) $28</button><button data-fgear="call" ${no(65)}>Deer/Elk Call $65</button><button data-fgear="scent" ${no(55)}>Scent-Blocker Spray $55</button></section><section><b>Backpack Capacity Tiers</b><p>Current: ${window._PH_BAGS?.[window._PH_BAG_TIER?.()]?.name||'Starter Pack'} (${window._PH_BAG_SIZE?.()||20} slots)</p>`+Object.entries(window._PH_BAGS||{}).map(([bk,b])=>{const curSz=window._PH_BAG_SIZE?.()||20,eq=window._PH_BAG_TIER?.()===bk;return `<button data-pack="${bk}" class="${eq?'on':''}" ${b.size<=curSz||G.cash<b.price?'disabled':''}>${b.name} (${b.size}) ${eq?'· Equipped':b.size<=curSz?'· Owned':'· $'+b.price}</button>`;}).join('')+`</section>`+
- Object.entries(GUNS).sort((a,b)=>a[1].price-b[1].price).map(([id,g])=>{const own=h.guns.includes(id);
-  return `<section><b>${g.name}</b><p>Range ${g.range} m, power ${g.power}, noise ${g.noise}, reload ${g.reload??1.2} s</p>${own
-  ?`<button data-carry="${id}" class="${h.sel===id?'on':''}">${h.sel===id?'Carrying':'Carry'}</button><p>Attachments for this weapon</p>`+Object.entries(UPS).filter(([u])=>!(u==='quiet'&&g.silent)).map(([u,[n,d,p]])=>h.ups[u]||h.att?.[id]?.[u]?`<button disabled>${n} fitted</button>`:`<button data-fit="${u}" data-on="${id}" ${no(p)} title="${d}">${n} $${p}</button>`).join('')
-  :`<button data-buy="${id}" ${no(g.price)}>Buy $${g.price}</button>`}</section>`;}).join('')+
- `<p>${Object.values(UPS).map(([n,d])=>`${n}: ${d}`).join('<br>')}</p></div>`;}
+#gunshop header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#17281d;padding:8px 0;z-index:2}#gunshop h1{margin:0;font-size:21px}
+#gunshop section{background:rgba(255,255,255,.06);border-radius:12px;padding:12px;margin-top:9px;border:1px solid rgba(243,239,221,.1)}
+#gunshop p{margin:4px 0 8px;font-size:13px;opacity:.88}#gunshop button{min-height:44px;margin:0 6px 6px 0;padding:8px 13px;border-radius:10px;font-weight:700;touch-action:manipulation}
+#gunshop button.on{background:#ffd24a;color:#1b1408}#gunshop button.is-own{background:#234d34;color:#8ef0b0;opacity:1}#gunshop button.is-buy{background:#2f789e;color:#f3fbff}`;document.head.appendChild(css);
+let gunTab='weapons';
+function show(){const h=hk(),no=p=>G.cash<p?'disabled':'';
+ const tabs=`<div class="ph-tabs"><button data-gtab="weapons" class="${gunTab==='weapons'?'on':''}">Weapons</button><button data-gtab="supplies" class="${gunTab==='supplies'?'on':''}">Supplies &amp; Packs</button><button data-gtab="mods" class="${gunTab==='mods'?'on':''}">Attachments</button></div>`;
+ let body='';
+ if(gunTab==='supplies'){
+  body=`<section><b>Field Gear &amp; Supplies</b><p>Ammo: ${G.items?.ammo||0} · Calls: ${G.items?.call||0} · Scent-Blocker: ${G.items?.scent||0}</p><button data-fgear="ammo" class="is-buy" ${no(28)}>Ammo ×10 · $28</button><button data-fgear="call" class="is-buy" ${no(65)}>Deer/Elk Call · $65</button><button data-fgear="scent" class="is-buy" ${no(55)}>Scent-Blocker · $55</button></section><section><b>Backpack Capacity Tiers</b><p>Current: ${window._PH_BAGS?.[window._PH_BAG_TIER?.()]?.name||'Starter Pack'} (${window._PH_BAG_SIZE?.()||20} slots)</p>`+Object.entries(window._PH_BAGS||{}).map(([bk,b])=>{const curSz=window._PH_BAG_SIZE?.()||20,eq=window._PH_BAG_TIER?.()===bk,own=b.size<=curSz;return `<button data-pack="${bk}" class="${eq?'on':own?'is-own':'is-buy'}" ${own||G.cash<b.price?'disabled':''}>${b.name} (${b.size}) · ${eq?'Equipped':own?'Owned':'Buy $'+b.price}</button>`;}).join('')+`</section>`;
+ }else if(gunTab==='mods'){
+  const curId=h.sel,cg=GUNS[curId]||Object.values(GUNS)[0];
+  body=`<section><div class="ph-row-head"><b>Upgrades for ${cg.name}</b><span class="ph-pill equipped">Equipped</span></div><p>Switch your carried weapon in Weapons to fit attachments to another firearm.</p>`+Object.entries(UPS).filter(([u])=>!(u==='quiet'&&cg.silent)).map(([u,[n,d,p]])=>{const fit=!!(h.ups[u]||h.att?.[curId]?.[u]);return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1)"><div><div class="ph-row-head"><b>${n}</b>${fit?'<span class="ph-pill owned">Owned</span>':`<span class="ph-pill buy">$${p}</span>`}</div><p style="margin:2px 0 0">${d}</p></div><button data-fit="${u}" data-on="${curId}" class="${fit?'is-own':'is-buy'}" ${fit||G.cash<p?'disabled':''}>${fit?'Owned':`Buy $${p}`}</button></div>`;}).join('')+`</section>`;
+ }else{
+  body=Object.entries(GUNS).sort((a,b)=>a[1].price-b[1].price).map(([id,g])=>{const own=h.guns.includes(id),eq=h.sel===id;
+   const pill=eq?'<span class="ph-pill equipped">Equipped</span>':own?'<span class="ph-pill owned">Owned</span>':`<span class="ph-pill buy">$${g.price}</span>`;
+   return `<section><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div class="ph-row-head"><b>${g.name}</b>${pill}</div><p style="margin:3px 0 0">Range ${g.range}m · Power ${g.power} · Reload ${g.reload??1.2}s</p></div>${own?`<button data-carry="${id}" class="${eq?'on':'is-own'}">${eq?'Equipped':'Equip'}</button>`:`<button data-buy="${id}" class="is-buy" ${no(g.price)}>Buy $${g.price}</button>`}</div></section>`;}).join('');
+ }
+ pane.innerHTML=`<div><header><h1>Gun Store &amp; Outfitter</h1><button data-x="1">Close</button></header><p>Cash: <b>$${G.cash.toLocaleString()}</b></p>${tabs}${body}</div>`;}
 const openShop=()=>{stickX=stickY=0;for(const k in keys)keys[k]=false;pane.hidden=false;pane.scrollTop=0;show();};
 pane.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,h=hk();
  if(d.x){pane.hidden=true;return;}
+ if(d.gtab){gunTab=d.gtab;pane.scrollTop=0;show();return;}
  if(d.carry)h.sel=d.carry;
  if(d.pack){window._PH_BUY_PACK?.(d.pack);show();return;}
  if(d.fgear){const cost={ammo:28,call:65,scent:55}[d.fgear];if(cost&&G.cash>=cost){G.cash-=cost;const it=G.items??={};if(d.fgear==='ammo')it.ammo=(it.ammo||0)+10;else it[d.fgear]=(it[d.fgear]||0)+1;toast(d.fgear==='ammo'?'+10 ammo rounds':d.fgear==='call'?'Deer/Elk Call added to bag':'Scent-Blocker Spray added to bag');}}
@@ -5260,18 +5327,34 @@ const tickN=tick;tick=function(dt){tickN(dt);const n=needs(),busy=onFoot?(keys.f
  const bf=G.buff?`${BUFFS[G.buff.k]} ${Math.ceil(G.buff.t/60)}m`:'';
  const key=`${hp}|${fd}|${en}|${bf}`;
  if(bar.dataset.v!==key){bar.dataset.v=key;setV('hp',hp,'Health');setV('fd',fd,'Food');setV('en',en,'Energy');const be=$('v-buff');if(be){be.hidden=!bf;be.textContent=bf;}}};}
-/* ===== more detailed character (front is +z) ===== */
+/* ===== more detailed character (front is +z, aligned with right-hand weapon mount at y=-0.62,z=0.06) ===== */
 {const P=person,B=(w,h,d,c,x,y,z,to=P)=>box(w,h,d,c,x,y,z,to);
-for(const l of legs){B(.31,.22,.44,0x3a2718,0,-.76,.05,l);B(.32,.05,.46,0x1b1410,0,-.86,.05,l);B(.28,.06,.32,0x22304a,0,-.4,0,l);}
-for(const a of arms){const cuff=B(.21,.1,.25,0x8c2f20,0,-.66,0,a);B(.16,.17,.2,0xe0b08a,0,-.78,0,a);shirt.push([cuff,cuff.material]);}
-B(.75,.11,.45,0x3a2718,0,.88,0);B(.14,.09,.03,0xe8b21c,0,.88,.235);
-B(.3,.1,.05,0xf3efdd,0,1.6,.215);for(const y of [1.45,1.3,1.15])B(.05,.05,.02,0xf3efdd,0,y,.22);
-for(const x of [-.22,.22]){B(.18,.16,.03,0x8c2f20,x,1.4,.22);B(.09,.83,.04,0x2f3522,x,1.27,.23);B(.07,.06,.02,0x1b1410,x*.45,1.93,.22);}
-B(.08,.11,.07,0xd29a74,0,1.85,.235);B(.34,.14,.05,0x6a4424,0,1.73,.215);B(.16,.03,.02,0x3a2015,0,1.77,.245);
-B(.45,.3,.1,0x6a4424,0,1.93,-.19);for(const x of [-.215,.215])B(.04,.2,.3,0x6a4424,x,1.96,-.05);
-B(.42,.07,.42,0x1b1410,0,2.19,0);B(.04,.18,.08,0xc0442e,.22,2.27,0);
-B(.4,.28,.1,0x454d32,0,1.18,-.47);B(.42,.06,.12,0x2f3522,0,1.34,-.47);
-B(.66,.2,.22,0x8a6238,0,1.69,-.36);for(const x of [-.2,.2])B(.05,.23,.25,0x3a2718,x,1.69,-.36);}
+for(const l of legs){
+ B(.28,.075,.31,0x22304a,0,-.41,.01,l);B(.28,.06,.30,0x22304a,0,-.67,0,l);
+ B(.255,.15,.27,0x3a2718,0,-.745,.01,l);B(.245,.10,.17,0x3a2718,0,-.77,.14,l);
+ B(.265,.045,.25,0x5a3d28,0,-.69,-.01,l);B(.11,.08,.03,0x8c7050,0,-.72,.145,l);
+ B(.285,.05,.40,0x1b1410,0,-.825,.05,l);B(.285,.035,.15,0x1b1410,0,-.845,-.06,l);}
+arms.forEach((a,i)=>{
+ const cuff=B(.215,.08,.245,0x8c2f20,0,-.42,0,a);shirt.push([cuff,cuff.material]);
+ B(.155,.17,.175,0xe0b08a,0,-.50,.025,a);
+ if(i===1)B(.175,.045,.195,0x2d1e12,0,-.555,.025,a);
+ B(.165,.13,.17,0xe0b08a,0,-.62,.055,a);
+ B(.055,.075,.065,0xe0b08a,i===0?.088:-.088,-.605,.105,a);});
+B(.75,.105,.45,0x3a2718,0,.90,0);for(const x of [-.28,-.12,.12,.28])B(.04,.13,.03,0x2d1e12,x,.90,.22);
+B(.145,.105,.04,0xe8b21c,0,.90,.235);B(.07,.055,.045,0x3a2718,0,.90,.238);
+B(.735,.13,.435,0x8c2f20,0,1.59,0);B(.46,.085,.43,0x8c2f20,0,1.665,0);
+for(const x of [-.12,.12])B(.13,.075,.04,0xc0442e,x,1.63,.212);
+B(.065,.66,.03,0x8c2f20,0,1.27,.215);for(const y of [1.50,1.35,1.20,1.05])B(.045,.045,.022,0xf3efdd,0,y,.228);
+for(const x of [-.22,.22]){B(.18,.17,.03,0x8c2f20,x,1.39,.218);B(.19,.045,.036,0x8c2f20,x,1.47,.224);
+ B(.085,.80,.04,0x2f3522,x,1.29,.23);B(.085,.04,.46,0x2f3522,x,1.675,0);}
+B(.28,.045,.03,0x2f3522,0,1.38,.235);B(.085,.06,.038,0x2f3522,0,1.38,.242);
+for(const x of [-.22,.22])B(.07,.06,.02,0x1b1410,x*.45,1.94,.215);
+for(const x of [-.22,.22])B(.04,.09,.08,0xe0b08a,x,1.89,0);
+B(.08,.11,.07,0xd29a74,0,1.86,.235);B(.36,.14,.05,0x6a4424,0,1.74,.215);B(.17,.032,.02,0x3a2015,0,1.78,.245);
+B(.46,.32,.11,0x6a4424,0,1.93,-.19);for(const x of [-.218,.218]){B(.04,.22,.32,0x6a4424,x,1.96,-.05);B(.035,.10,.10,0x6a4424,x,1.82,.10);}
+B(.45,.065,.46,0x1b1410,0,2.17,0);B(.75,.035,.75,0x3e2a1a,0,2.085,0);B(.045,.19,.08,0xc0442e,.235,2.27,0);
+B(.40,.28,.10,0x454d32,0,1.18,-.47);B(.42,.06,.12,0x2f3522,0,1.34,-.47);for(const x of [-.31,.31])B(.08,.28,.18,0x454d32,x,1.19,-.33);
+B(.68,.21,.22,0x8a6238,0,1.69,-.36);for(const x of [-.21,.21])B(.05,.24,.25,0x3a2718,x,1.69,-.36);}
 /* ===== new start menu (add-on: restyles and extends the start screen only) ===== */
 {const el=(tag,id,html)=>{const e=document.createElement(tag);if(id)e.id=id;if(html)e.innerHTML=html;return e;};
 const font=el('link');font.rel='stylesheet';font.href='https://fonts.googleapis.com/css2?family=Alfa+Slab+One&display=swap';document.head.appendChild(font);
@@ -5376,8 +5459,11 @@ function mapPage(){open(CUSTOM?CUSTOM.name:ARENA?(STUNT?'Stunt Valley':'Builder�
   else if(k==='tilt')rx=rx?0:36;else if(k==='reset'){s=1;px=py=rot=rx=0;}clp();});
  $('peek').textContent='Explore in 3D';pane.firstElementChild.appendChild($('peek'));}
 
-function settings(){const gfx=document.getElementById('gfxbtn')||[...$('btns').children].find(b=>b.textContent.startsWith('Graphics'));
- open('Settings',`<button data-set="stick">Controls: ${oneStick?'one stick':'two controls'}</button>${gfx?`<button data-set="gfx">${gfx.textContent}</button>`:''}`);
+const getSpdUnit=()=>{try{return localStorage.getItem('pineSpeedUnit')==='kmh'?'kmh':'mph';}catch(e){return 'mph';}};
+window._PH_SPEED_UNIT=getSpdUnit();
+window._PH_SET_SPEED_UNIT=u=>{const v=u==='kmh'?'kmh':'mph';window._PH_SPEED_UNIT=v;try{localStorage.setItem('pineSpeedUnit',v);}catch(e){}const pb=document.getElementById('speedunitbtn');if(pb)pb.textContent='Speed: '+(v==='kmh'?'KM/H':'MPH');};
+function settings(){const gfx=document.getElementById('gfxbtn')||[...$('btns').children].find(b=>b.textContent.startsWith('Graphics'));const su=window._PH_SPEED_UNIT||'mph';
+ open('Settings',`<button data-set="stick">Controls: ${oneStick?'one stick':'two controls'}</button>${gfx?`<button data-set="gfx">${gfx.textContent}</button>`:''}<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:10px;background:rgba(243,239,221,.08);border:1px solid rgba(243,239,221,.18)"><span>Speed Units</span><span style="display:flex;gap:6px"><button data-spd="mph" class="${su==='mph'?'on':''}" style="min-height:34px;padding:5px 12px;${su==='mph'?'background:#e8a84c;color:#1b1408;font-weight:700':''}">MPH</button><button data-spd="kmh" class="${su==='kmh'?'on':''}" style="min-height:34px;padding:5px 12px;${su==='kmh'?'background:#e8a84c;color:#1b1408;font-weight:700':''}">KM/H</button></span></div>`);
  pane.dataset.page='set';pane.gfx=gfx;}
 const help=()=>open('How to play',`<h2>Driving</h2><p>Use the on-screen stick and Drive and Reverse buttons, or the arrow keys / W A S D.</p>
 <h2>On foot</h2><p>Get out of the truck to fish, hunt, chop and mine. Buy the tools and weapons you need at camp.</p>
@@ -5396,6 +5482,7 @@ const shut=()=>{pane.hidden=true;parked.appendChild($('peek'));};
 pane.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='peek'||b.dataset.close)shut();
  else if(b.dataset.ps){ps=+b.dataset.ps;progress();}
+ else if(b.dataset.spd){window._PH_SET_SPEED_UNIT(b.dataset.spd);settings();}
  else if(b.dataset.set==='stick'){modeBtn.click();settings();}
  else if(b.dataset.set==='gfx'){pane.gfx.click();settings();}});
 }
@@ -5798,6 +5885,8 @@ window._PH_GHILLIE=()=>val(cur(),'ghillie')===1;
 const dressC=dress;dress=function(){dressC();apply();};apply();
 /* a standing copy of the character wearing any look (preview and co-op friends) */
 charModel=(l,cloth)=>{const detached=person.children.filter(c=>c.userData?.sloth);detached.forEach(c=>person.remove(c));
+ const heldPar=held?.parent||null;if(heldPar)heldPar.remove(held);
+ const rodPar=rod?.parent||null;if(rodPar)rodPar.remove(rod);
  const was=[];person.traverse(o=>was.push([o,o.material,o.visible]));
  try{
   apply(l,cloth);
@@ -5809,6 +5898,8 @@ charModel=(l,cloth)=>{const detached=person.children.filter(c=>c.userData?.sloth
   return m;
  }finally{
   for(const [o,material,v] of was){if(material)o.material=material;o.visible=v;}
+  if(heldPar)heldPar.add(held);
+  if(rodPar)rodPar.add(rod);
   detached.forEach(c=>person.add(c));
  }};
 /* seated customized driver & steering wheel visible inside the cab in third-person */
@@ -5832,11 +5923,14 @@ charModel=(l,cloth)=>{const detached=person.children.filter(c=>c.userData?.sloth
   steerG.position.set(.52,1.66,tray?.56:.48);wheelRing.rotation.z=-car.steer*1.1;spoke.rotation.z=-car.steer*1.1;
   if(drvLimbs&&!onFoot){drvLimbs[2].rotation.z=car.steer*.12;drvLimbs[3].rotation.z=car.steer*.12;}};}
 /* panel with a draggable preview */
-const css=document.createElement('style');css.textContent='#charpane{position:fixed;inset:0;z-index:8;background:#0f2016;color:#f3efdd;overflow-y:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px))}#charpane[hidden]{display:none}#charpane>div{max-width:440px;margin:auto;display:grid;gap:8px}#charstage{position:sticky;top:0;z-index:1;background:#0f2016}#charpane canvas{display:block;width:100%;height:min(300px,38vh);touch-action:none;cursor:grab;background:#1b3123;border-radius:12px}#charslots,.charsw{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#charslots button{flex:1}#charpane button{min-height:44px}#charpane button.on{outline:3px solid #f3c14b}#charrows{display:grid;grid-template-columns:1fr 1fr;gap:8px}.charrow{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;text-align:center;font-size:13px;gap:4px;align-content:start}.charrow.wide,.charsw{grid-column:1/-1}#charpane .charsw button{width:40px;min-height:40px;border-radius:20px;border:2px solid #f3efdd55;padding:0}';document.head.appendChild(css);
-const pane=document.createElement('div');pane.id='charpane';pane.hidden=true;pane.innerHTML='<div><button data-done="1">Done</button><div id="charslots"></div><div id="charstage"><canvas aria-label="Character preview, drag to rotate"></canvas></div><div id="charrows"></div></div>';document.body.appendChild(pane);
-let view,scene2,cam2,model,turn=.5,drag=null,spun=false,slot=1,look={skin:1};
+const css=document.createElement('style');css.textContent='#charpane{position:fixed;inset:0;z-index:8;background:#0f2016;color:#f3efdd;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(18px + env(safe-area-inset-bottom,0px))}#charpane[hidden]{display:none}#charpane>div{max-width:440px;margin:auto;display:grid;gap:8px}#charstage{position:sticky;top:0;z-index:1;background:#0f2016;padding-bottom:4px}#charpane canvas{display:block;width:100%;height:min(280px,34vh);touch-action:none;cursor:grab;background:#1b3123;border-radius:12px}#charslots,.charsw{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#charslots button{flex:1}#charpane button{min-height:44px;border-radius:10px;font-weight:700;touch-action:manipulation}#charpane button.on{outline:3px solid #f3c14b}#charrows{display:grid;grid-template-columns:1fr 1fr;gap:8px}.charrow{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;text-align:center;font-size:13px;gap:4px;align-content:start;background:rgba(255,255,255,.06);border-radius:11px;padding:6px}.charrow.wide,.charsw{grid-column:1/-1}#charpane .charsw button{width:42px;min-height:42px;border-radius:21px;border:2px solid #f3efdd55;padding:0}';document.head.appendChild(css);
+const pane=document.createElement('div');pane.id='charpane';pane.hidden=true;pane.innerHTML='<div><header style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0;font-size:20px">Outfitter &amp; Barber</h2><button data-done="1" style="min-width:86px;background:#ffd24a;color:#1b1408">Done</button></header><div id="charslots"></div><div id="charstage"><canvas aria-label="Character preview, drag to rotate"></canvas></div><div id="chartabs" class="ph-tabs"></div><div id="charrows"></div></div>';document.body.appendChild(pane);
+let view,scene2,cam2,model,turn=.5,drag=null,spun=false,slot=1,look={skin:1},charTab='face';
+const CHAR_GROUPS={face:['skin','hair','hairc','beard','specs'],clothes:['hat','jacket','shirt','legs'],packs:['pack','packc','ghillie','ghilliec']};
 const rows=()=>{$('charslots').innerHTML=[1,2,3].map(n=>`<button data-slot="${n}" class="${n===slot?'on':''}">Slot ${n}</button>`).join('');
- $('charrows').innerHTML=Object.entries(OPT).map(([k,[name,list]])=>{const sw=['hairc','shirt','legs','packc','ghilliec'].includes(k),label=k==='shirt'?'Shirt / jacket':name;
+ $('chartabs').innerHTML=[['face','Face & Hair'],['clothes','Clothing'],['packs','Packs & Camo']].map(([k,l])=>`<button data-ctab="${k}" class="${charTab===k?'on':''}">${l}</button>`).join('');
+ const allow=CHAR_GROUPS[charTab]||CHAR_GROUPS.face;
+ $('charrows').innerHTML=Object.entries(OPT).filter(([k])=>allow.includes(k)).map(([k,[name,list]])=>{const sw=['hairc','shirt','legs','packc','ghilliec'].includes(k),label=k==='shirt'?'Shirt / jacket':name;
  return `<div class="charrow${sw?' wide':''}"><button data-k2="${k}" data-d="-1" aria-label="Previous ${label}">‹</button><span>${label}<br><b>${[].concat(list[val(look,k)])[0]}</b></span><button data-k2="${k}" data-d="1" aria-label="Next ${label}">›</button>${sw?`<div class="charsw">${list.map(([n,c],i)=>`<button data-sw="${k}" data-i="${i}" class="${i===val(look,k)?'on':''}" style="background:#${c.toString(16).padStart(6,'0')}" aria-label="${label}: ${n}"></button>`).join('')}</div>`:''}</div>`;}).join('');};
 function rebuild(){if(model)scene2.remove(model);model=charModel(look,SAVE===key(slot)?(G.look?.cloth||''):'');scene2.add(model);if(view&&model){model.rotation.y=turn;view.render(scene2,cam2);}}
 function spin(){if(pane.hidden)return;if(!spun)turn+=.008;if(view&&model){model.rotation.y=turn;view.render(scene2,cam2);}setTimeout(spin,33);}
@@ -5856,6 +5950,7 @@ function open(){pane.hidden=false;spun=true;turn=0;pick(+(SAVE.match(/\d$/)?.[0]
  fit();rows();rebuild();spin();}
 pane.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.done){pane.hidden=true;if(SAVE===key(slot)&&G.own){G.char={...look};save();}dress();return;}
+ if(d.ctab){charTab=d.ctab;rows();return;}
  if(d.slot)pick(+d.slot);
  else{const k=d.k2||d.sw,n=OPT[k][1].length;look[k]=d.sw?+d.i:(val(look,k)+ +d.d+n)%n;if((k==='shirt'||k==='jacket')&&SAVE===key(slot)&&G.look?.cloth)G.look.cloth=null;keepLook();if(SAVE===key(slot))dress();}
  rows();rebuild();};
@@ -6081,9 +6176,17 @@ const go_=document.createElement('button');go_.id='charbtn';go_.textContent='Cus
         const wg = buildWeaponMesh(wpnId);
         const fm = finish && window.gunFinish?.(finish);
         if (fm) for (const m of (wg.userData.metal || [])) m.material = fm;
-        wg.position.set(-.46, 1.41, .65); wg.rotation.set(.08, 0, 0); wg.scale.setScalar(1.12);
+        const rArm = r.limbs && r.limbs[2];
+        const rx = (wpnId === 'axe' || wpnId === 'pick') ? 0.65 : wpnId === 'rod' ? 0.85 : wpnId === 'knife' ? 0.98 : 1.05;
+        if (rArm) {
+          wg.position.set(0, -0.62, 0.06); wg.rotation.set(rx, 0, 0); wg.scale.setScalar(1.08);
+          rArm.add(wg);
+        } else {
+          wg.position.set(-.46, 1.41, .65); wg.rotation.set(.08, 0, 0); wg.scale.setScalar(1.08);
+          r.mGroup.add(wg);
+        }
         wg.visible = !!msg.onFoot;
-        r.mGroup.add(wg); r.wpnG = wg;
+        r.wpnG = wg;
       }
     }
     Object.assign(r.tgt, msg);
@@ -7604,9 +7707,11 @@ let _fpsLoop=false;
 const startFpsLoop=()=>{if(_fpsLoop)return;_fpsLoop=true;let n=0,t0=performance.now();const f=t=>{n++;if(t-t0>=500){const val=Math.round(n*1000/(t-t0)),df=$('devfps');if(df&&!df.closest('#devpane')?.hidden)df.textContent=`FPS: ${val}`;if(showFps){fpsHud.textContent=`${val} FPS`;fpsHud.style.color=val>=50?'#9ef08a':val>=28?'#ffd24a':'#ff6b4a';}n=0;t0=t;}requestAnimationFrame(f);};requestAnimationFrame(f);};
 if(showFps)startFpsLoop();
 function start(){if(on)return;on=true;const sec=$('devsecret');if(sec)sec.remove();
- const css=document.createElement('style');css.textContent='#devbtn{position:fixed;left:50%;transform:translateX(-50%);top:calc(4px + env(safe-area-inset-top,0px));z-index:25;background:#b04cff;color:#fff;padding:6px 14px}#devpane{position:fixed;left:50%;transform:translateX(-50%);top:calc(46px + env(safe-area-inset-top,0px));z-index:25;width:min(300px,92vw);max-height:65vh;overflow:auto;background:rgba(20,16,32,.95);color:#f3efdd;border-radius:12px;padding:10px}#devpane[hidden]{display:none}#devpane div{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}#devpane button{min-height:38px;flex:1}#devpane .on{background:#8fd06a;color:#0f2016}';document.head.appendChild(css);
+ const css=document.createElement('style');css.textContent='#devbtn{position:fixed;left:50%;transform:translateX(-50%);top:calc(4px + env(safe-area-inset-top,0px));z-index:25;background:#b04cff;color:#fff;padding:6px 14px}#devpane{position:fixed;left:50%;transform:translateX(-50%);top:calc(46px + env(safe-area-inset-top,0px));z-index:25;width:min(300px,92vw);max-height:65vh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;pointer-events:auto;background:rgba(20,16,32,.95);color:#f3efdd;border-radius:12px;padding:10px}#devpane[hidden]{display:none}#devpane div{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;touch-action:pan-y}#devpane button{min-height:38px;flex:1;touch-action:pan-y}#devpane .on{background:#8fd06a;color:#0f2016}';document.head.appendChild(css);
  const b=document.createElement('button');b.id='devbtn';b.textContent='Dev';b.hidden=false;
  const p=document.createElement('div');p.id='devpane';p.hidden=true;
+ for(const ev of ['touchstart','touchmove','touchend','touchcancel'])p.addEventListener(ev,e=>e.stopPropagation(),{passive:true});
+ for(const ev of ['pointerdown','pointermove','pointerup','wheel'])p.addEventListener(ev,e=>e.stopPropagation());
  const row=(title,kind,names)=>`<b>${title}</b><div>${names.map(n=>`<button data-${kind}="${n}">${n}</button>`).join('')}</div>`;
  const uOn=!!window._PH_ULTRA;
  p.innerHTML='<b id="devfps">FPS: …</b>'+row('Graphics & Debug','dev',window._PH_IS_PC?[`Ultra Graphics: ${uOn?'On':'Off'}`,`Show FPS: ${showFps?'On':'Off'}`]:[`Show FPS: ${showFps?'On':'Off'}`])+row('Vehicle','dev',['Call Truck','Find Barn-Find'])+row('Survival & wildlife','dev',['Full Vitals','Spawn Animal','Spawn Predator','Calm Predators'])+row('Building','dev',['Free Build: Off'])+row('Weather','wx',['Cycle Weather'])+row('Resources','give',['+50 Wood/Stone/Scrap','+$1,000 Cash'])+row('Teleport','warp',Object.keys(SPOTS))+row('God toggles','god',['No-Clip / Fly','3x Speed'])+row('Time of day','time',Object.keys(TIMES));
@@ -7643,21 +7748,29 @@ if(new URLSearchParams(location.search).get('dev')==='1')start();}
 {const css=document.createElement('style');css.textContent=`
 #buildbtn{top:calc(156px + env(safe-area-inset-top,0px))!important;right:calc(12px + env(safe-area-inset-right,0px))!important;z-index:3}
 #honkbtn{top:calc(204px + env(safe-area-inset-top,0px))!important;right:calc(12px + env(safe-area-inset-right,0px))!important}
-#prompts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(195px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column-reverse;align-items:center;gap:6px;width:max-content;max-width:calc(100vw - 208px);max-height:144px;z-index:3;pointer-events:none}
-#prompts>*{position:static!important;transform:none!important;width:auto!important;max-width:100%;margin:0;flex:none;pointer-events:auto;white-space:normal!important;font-size:14px!important;line-height:1.2;padding:9px 12px!important}
+#moves{right:calc(12px + env(safe-area-inset-right,0px))!important;grid-template-columns:1fr 1fr!important;gap:6px!important;width:max-content!important;justify-items:stretch}
+#moves button{min-width:74px!important;min-height:42px!important;padding:8px 10px!important;font-size:14px!important}
+#door{right:calc(12px + env(safe-area-inset-right,0px))!important;left:auto!important;min-width:154px;min-height:40px;padding:8px 12px;font-size:14px}
+#gather{right:calc(12px + env(safe-area-inset-right,0px))!important;left:auto!important;max-width:170px}
+#prompts{position:fixed;left:auto!important;right:calc(12px + env(safe-area-inset-right,0px))!important;transform:none!important;bottom:calc(195px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column-reverse;align-items:flex-end;gap:6px;width:max-content;max-width:min(220px,calc(100vw - 170px));max-height:220px;z-index:3;pointer-events:none}
+#prompts>*{position:static!important;transform:none!important;width:auto!important;max-width:100%;margin:0;flex:none;pointer-events:auto;white-space:normal!important;font-size:13.5px!important;line-height:1.2;padding:8px 12px!important;text-align:right}
 #prompts>*[hidden]{display:none!important}
-#prompts>#doors{padding:0!important;pointer-events:none;flex-wrap:wrap}
-#prompts #doors button{font-size:14px;padding:9px 12px}
+#prompts>#doors{padding:0!important;pointer-events:none;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:6px;flex-wrap:nowrap}
+#prompts #doors button{font-size:13.5px;padding:8px 12px;white-space:nowrap}
+#gunrow{position:fixed;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;z-index:3;pointer-events:none;align-items:center;justify-content:flex-end}
+#gunrow>button{position:static!important;transform:none!important;margin:0!important;width:auto!important;min-width:74px!important;min-height:46px!important;padding:10px 12px!important;font-size:14px!important;font-weight:700!important;white-space:nowrap!important;pointer-events:auto}
+#gunrow>button[hidden]{display:none!important}
+body:not(.foot) #gunrow,body.scoped #gunrow,body.peek #gunrow,body.mapon #gunrow,body:has(#buildbar:not([hidden])) #gunrow,#gunrow:not(:has(>button:not([hidden]))){display:none!important}
 body.peek #prompts{display:none}
 #buildbar{bottom:calc(175px + env(safe-area-inset-bottom,0px));max-height:42vh;overflow-y:auto;overscroll-behavior:contain;padding:6px;gap:5px}
 #buildbar .row{gap:4px}#buildbar button{min-height:34px;padding:4px 8px}
-body:has(#buildbar:not([hidden])) :is(#moves,#prompts,#bagbtn,#door,#gather){display:none!important}`;
+body:has(#buildbar:not([hidden])) :is(#moves,#prompts,#bagbtn,#door,#gather,#gunrow){display:none!important}`;
 document.head.appendChild(css);
 const stack=document.createElement('div');stack.id='prompts';document.body.appendChild(stack);
-for(const id of ['doorbtn','cratebtn','ridebtn','travelbtn','doors','rooftentbtn','chop','fish','shoot','campbtn','boatbtn','boatoff','shopbtn']){const e=$(id);if(e)stack.appendChild(e);}
-/* Aim and Fire share one row */
-{const row=document.createElement('div');row.id='gunrow';$('shoot').before(row);row.append($('shoot'),$('hipFire'));
-const css=document.createElement('style');css.textContent='#prompts>#gunrow{display:flex;gap:8px;padding:0!important;pointer-events:none}#prompts #gunrow>button{position:static;margin:0;width:auto;min-width:84px;min-height:44px;font-size:14px}';document.head.appendChild(css);}
+for(const id of ['doorbtn','cratebtn','ridebtn','travelbtn','doors','rooftentbtn','chop','fish','campbtn','boatbtn','boatoff','shopbtn']){const e=$(id);if(e)stack.appendChild(e);}
+/* Aim and Fire anchored cleanly side-by-side at bottom-right */
+const gunRow=document.createElement('div');gunRow.id='gunrow';gunRow.className='ui';document.body.appendChild(gunRow);
+gunRow.append($('shoot'),$('hipFire'));
 const moreZ=new MutationObserver(()=>{$('top').style.zIndex=$('btns').classList.contains('open')?'9':'';});
 moreZ.observe($('btns'),{attributes:true,attributeFilter:['class']});
 }
@@ -7685,23 +7798,31 @@ const pause=document.createElement('div');pause.id='pause';pause.hidden=true;pau
 const list=pause.firstChild,shut=()=>pause.hidden=true;
 const find=t=>[...document.querySelectorAll('button')].find(b=>b.textContent.startsWith(t));
 for(const b of [find('Graphics'),$('fp'),$('mode'),$('soundbtn'),$('honkbtn')||find('Honk'),$('home'),$('mapswap'),$('tomenu')])if(b){list.appendChild(b);b.style.cssText='';}
+{const suB=document.createElement('button');suB.id='speedunitbtn';suB.type='button';suB.textContent='Speed: '+(window._PH_SPEED_UNIT==='kmh'?'KM/H':'MPH');suB.onclick=()=>window._PH_SET_SPEED_UNIT?.(window._PH_SPEED_UNIT==='kmh'?'mph':'kmh');list.insertBefore(suB,$('home')||null);}
 $('tomenu').textContent='Main Menu';$('mapswap').dataset.to=$('mapswap').textContent;$('mapswap').textContent='Travel Map: '+$('mapswap').dataset.to.replace('Go to ','');
 menuB.onclick=()=>{for(const k in keys)keys[k]=false;stickX=stickY=0;pause.hidden=false;};
 $('resume').onclick=shut;list.addEventListener('click',e=>{if(['home','tomenu','honkbtn'].includes(e.target.id))shut();});
 /* right-side drag orbit is handled cleanly by #view pointer handler above (no duplicate listener) */
-const moves=$('moves'),stack=$('prompts');let auto=false;
+const moves=$('moves'),stack=$('prompts');let auto=false,_hudSig='',_hudLayT=0,_setCss=(el,prop,v)=>{if(el&&el.style[prop]!==v)el.style[prop]=v;};
+const _buildEl=$('build'),_pedalEl=$('pedal'),_gunEl=$('gunrow'),_doorEl=$('door'),_gEl=$('gather');
+addEventListener('resize',()=>{_hudSig='';_hudLayT=0;});
 const tickH=tick;tick=function(dt){tickH(dt);
  const push=onFoot&&!crouched&&stickY<0&&Math.hypot(stickX,stickY)>.75;if(push){running=true;auto=true;}else if(auto){running=false;auto=false;}
- if($('build').textContent==='Cabin')$('build').textContent='Build';
- side.style.top=mini.getBoundingClientRect().bottom+5+'px';
- const above=el=>{const r=el.getBoundingClientRect();return r.height?innerHeight-r.top+8:0;};
- const base=above($('pedal'))||16;moves.style.bottom=base+'px';
- const doorEl=$('door'),doorBottom=onFoot?(above(moves)||base):base;
- if(doorEl&&!doorEl.hidden)doorEl.style.bottom=doorBottom+'px';
- const gEl=$('gather');
- if(gEl&&!gEl.hidden){gEl.style.bottom=((doorEl&&!doorEl.hidden?above(doorEl):doorBottom)||base)+'px';}
- const rightTop=Math.max(above(moves),onFoot&&doorEl&&!doorEl.hidden?above(doorEl):0,onFoot&&gEl&&!gEl.hidden?above(gEl):0);
- stack.style.bottom=(rightTop||base)+'px';};}
+ if(_buildEl&&_buildEl.textContent==='Cabin')_buildEl.textContent='Build';
+ const sig=`${onFoot?1:0}|${!_doorEl||_doorEl.hidden?0:1}|${!_gEl||_gEl.hidden?0:1}|${!_gunEl||_gunEl.hidden?0:1}|${!_pedalEl||_pedalEl.hidden?0:1}|${innerWidth}x${innerHeight}`;
+ _hudLayT-=dt;if(sig!==_hudSig||_hudLayT<=0){_hudSig=sig;_hudLayT=.22;
+  const mb=mini.getBoundingClientRect().bottom;if(mb>0)_setCss(side,'top',(mb+5)+'px');
+  const above=el=>{if(!el||el.hidden)return 0;const r=el.getBoundingClientRect();return r&&r.height?innerHeight-r.top+6:0;};
+  const base=above(_pedalEl)||16;
+  const gunBottom=onFoot?above(_gunEl):0;
+  const movesBottom=gunBottom||base;
+  _setCss(moves,'bottom',movesBottom+'px');
+  const doorBottom=onFoot?(above(moves)||movesBottom):base;
+  if(_doorEl&&!_doorEl.hidden)_setCss(_doorEl,'bottom',doorBottom+'px');
+  const gBottom=(_doorEl&&!_doorEl.hidden?above(_doorEl):doorBottom)||base;
+  if(_gEl&&!_gEl.hidden)_setCss(_gEl,'bottom',gBottom+'px');
+  const rightTop=Math.max(onFoot?gunBottom:0,onFoot?above(moves):0,_doorEl&&!_doorEl.hidden?above(_doorEl):0,_gEl&&!_gEl.hidden?above(_gEl):0);
+  _setCss(stack,'bottom',(rightTop||base)+'px');}};}
 /* one Build button: base building, styled like the rest, not shown on the 3D map */
 {const bb=$('buildbtn');if(bb)$('side').insertBefore(bb,$('bagbtn'));
 const mapW=setMap;setMap=function(v){mapW(v);document.body.classList.toggle('mapon',v);};}
@@ -8004,7 +8125,7 @@ body:has(#start[hidden]) #devsecret{display:none!important}
 {const css=document.createElement('style');css.textContent=`
 body #fish{left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:36%!important;width:auto!important;white-space:nowrap!important;z-index:3}
 body #meters{bottom:calc(36% + 64px)!important}
-body #shoot{left:auto!important;right:calc(14px + env(safe-area-inset-right,0px))!important;transform:none!important}
+body #shoot{position:static!important;left:auto!important;right:auto!important;transform:none!important}
 body.casting #shoot{display:none!important}`;document.head.appendChild(css);
 const mine=()=>Object.keys(localStorage).filter(k=>/^pine/i.test(k));
 const mk=t=>{const b=document.createElement('button');b.type='button';b.textContent=t;$('navgrid').appendChild(b);return b;};
@@ -8425,11 +8546,47 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
   clearZone(BANK.x, BANK.z, 10.5);
   clearZone(DEALER.x + Math.sin(DEALER.face) * 4.0, DEALER.z + Math.cos(DEALER.face) * 4.0, 18.0);
 
-  /* Shared central dirt plaza pad inside the symmetric U-shaped frontier town square */
+  /* Packed-dirt & gravel plaza texture + boardwalk storefront walkways across the U-shaped town square */
+  const makeGravelTex = () => {
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256;
+    const cx = cv.getContext('2d');
+    const base = MAPNO === 2 ? '#bf9160' : MAPNO === 4 ? '#97a1a8' : '#a1865d';
+    cx.fillStyle = base; cx.fillRect(0, 0, 256, 256);
+    const dk = MAPNO === 2 ? 'rgba(92,58,28,.16)' : MAPNO === 4 ? 'rgba(65,78,88,.16)' : 'rgba(68,54,32,.17)';
+    const lt = MAPNO === 2 ? 'rgba(232,196,148,.16)' : MAPNO === 4 ? 'rgba(220,232,240,.18)' : 'rgba(214,196,162,.16)';
+    for (let i = 0; i < 2200; i++) {
+      const s = Math.sin(i * 12.9898) * 43758.5453, r1 = s - Math.floor(s);
+      const s2 = Math.sin(i * 78.233 + 1.3) * 43758.5453, r2 = s2 - Math.floor(s2);
+      cx.fillStyle = i % 2 ? dk : lt;
+      cx.fillRect(r1 * 256, r2 * 256, 1.5 + (i % 3), 1.5 + ((i >> 1) % 2));
+    }
+    cx.strokeStyle = dk; cx.lineWidth = 10;
+    cx.beginPath(); cx.ellipse(128, 128, 92, 68, 0, 0, Math.PI * 2); cx.stroke();
+    cx.strokeStyle = dk; cx.lineWidth = 6;
+    cx.beginPath(); cx.ellipse(128, 128, 76, 52, 0, 0, Math.PI * 2); cx.stroke();
+    const tex = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 2);
+    return tex;
+  };
+  const makeBoardwalkTex = () => {
+    const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64;
+    const cx = cv.getContext('2d');
+    cx.fillStyle = MAPNO === 4 ? '#7f786f' : '#85603c'; cx.fillRect(0, 0, 128, 64);
+    for (let x = 0; x < 128; x += 8) {
+      cx.fillStyle = (x / 8) % 2 ? 'rgba(255,240,210,.07)' : 'rgba(30,18,8,.11)';
+      cx.fillRect(x, 0, 7, 64);
+      cx.fillStyle = 'rgba(22,14,6,.36)'; cx.fillRect(x + 7, 0, 1, 64);
+    }
+    cx.fillStyle = 'rgba(22,14,6,.28)'; cx.fillRect(0, 2, 128, 2); cx.fillRect(0, 60, 128, 2);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(16, 1);
+    return tex;
+  };
+  const gravelTex = makeGravelTex();
   const addDirtPad = (x, z, w, d, rot = 0) => {
     const m = new THREE.Mesh(
       new THREE.PlaneGeometry(w, d),
-      new THREE.MeshLambertMaterial({ color: MAPNO === 2 ? 0xc29362 : MAPNO === 4 ? 0x9aa4ab : 0xa38559, polygonOffset: true, polygonOffsetFactor: -1 })
+      new THREE.MeshLambertMaterial({ map: gravelTex, polygonOffset: true, polygonOffsetFactor: -1 })
     );
     m.rotation.x = -Math.PI / 2;
     m.rotation.z = rot;
@@ -8439,13 +8596,21 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
   };
   {
     const minX = Math.min(DEALER.x - 6, BARBER.x - 10, BANK.x - 10, GUN_STORE.x - 10, GEN_STORE.x - 10);
-    const maxX = YARD.x + 2;
+    const maxX = YARD.x + 12;
     const minZ = Math.min(GUN_STORE.z, BARBER.z, YARD.z - 26) - 6;
     const maxZ = Math.max(GEN_STORE.z, BANK.z, YARD.z + 26) + 6;
     const px = (minX + maxX) / 2, pz = (minZ + maxZ) / 2;
-    const spanX = Math.max(64, maxX - minX);
-    const spanZ = Math.max(56, maxZ - minZ);
+    const spanX = Math.max(72, maxX - minX);
+    const spanZ = Math.max(60, maxZ - minZ);
     addDirtPad(px, pz, spanX, spanZ, 0);
+    /* Continuous wooden boardwalk storefront walkways along both north & south rows */
+    const bwMat = new THREE.MeshLambertMaterial({ map: makeBoardwalkTex(), polygonOffset: true, polygonOffsetFactor: -2 });
+    for (const wz of [YARD.z - 20.4, YARD.z + 20.4]) {
+      const bw = new THREE.Mesh(new THREE.BoxGeometry(47, 0.14, 2.8), bwMat);
+      bw.position.set(YARD.x - 34.5, ground(YARD.x - 34.5, wz) + 0.08, wz);
+      bw.receiveShadow = true;
+      scene.add(bw);
+    }
     /* Wooden frontier lantern posts tucked cleanly around the outer plaza corners (wide-open turnaround!) */
     for (const [lx, lz] of [[YARD.x - 58, YARD.z - 16], [YARD.x - 58, YARD.z + 16], [YARD.x - 8, YARD.z - 16], [YARD.x - 8, YARD.z + 16]]) {
       const lg = new THREE.Group(); lg.position.set(lx, ground(lx, lz), lz); scene.add(lg);
@@ -9070,7 +9235,7 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
   vHud.hidden = true;
   vHud.innerHTML =
     `<button type="button" class="vd-icon" id="vehFuelBtn" title="Fuel — tap to use Jerry Can" aria-label="Fuel"><svg viewBox="0 0 24 24"><defs><clipPath id="vc-fuel"><rect id="vr-fuel" x="0" y="0" width="24" height="24"/></clipPath></defs><path d="${FUEL_D}" fill="rgba(243,239,221,.22)"/><path id="vf-fuel" d="${FUEL_D}" fill="#63d471" clip-path="url(#vc-fuel)"/></svg><span class="vd-limp" id="vehLimp" hidden>LIMP</span></button>` +
-    `<div class="vd-mid"><div class="vd-row"><span id="vehSpd">0<small>KM/H</small></span><span id="vehGear">N</span></div><div class="vd-row-ctrl"><button type="button" id="lhBtn" title="Toggle Low / High range (L)" aria-label="Transfer case Low or High range"><span id="lhL">L</span><span id="lhH" class="on">H</span></button><div id="psiWrap" title="Tire pressure (P to cycle presets)"><button type="button" id="psiDn" aria-label="Air down tires">−</button><button type="button" id="psiVal" class="good" aria-label="Cycle tire pressure preset">35<small>PSI</small></button><button type="button" id="psiUp" aria-label="Air up tires">+</button></div></div></div>` +
+    `<div class="vd-mid"><div class="vd-row"><span id="vehSpd">0<small>MPH</small></span><span id="vehGear">N</span></div><div class="vd-row-ctrl"><button type="button" id="lhBtn" title="Toggle Low / High range (L)" aria-label="Transfer case Low or High range"><span id="lhL">L</span><span id="lhH" class="on">H</span></button><div id="psiWrap" title="Tire pressure (P to cycle presets)"><button type="button" id="psiDn" aria-label="Air down tires">−</button><button type="button" id="psiVal" class="good" aria-label="Cycle tire pressure preset">35<small>PSI</small></button><button type="button" id="psiUp" aria-label="Air up tires">+</button></div></div></div>` +
     `<button type="button" class="vd-icon" id="vehCondBtn" title="Truck condition — tap to use Repair Kit" aria-label="Truck condition"><svg viewBox="0 0 24 24"><defs><clipPath id="vc-cond"><rect id="vr-cond" x="0" y="0" width="24" height="24"/></clipPath></defs><path d="${WRENCH_D}" fill="rgba(243,239,221,.22)"/><path id="vf-cond" d="${WRENCH_D}" fill="#63d471" clip-path="url(#vc-cond)"/></svg></button>`;
   document.body.appendChild(vHud);
 
@@ -9151,50 +9316,55 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
   const modal = document.createElement('div');
   modal.id = 'shopModal'; modal.hidden = true;
   document.body.appendChild(modal);
-  let activeShop = null, activeGas = null;
+  let activeShop = null, activeGas = null, genTab = 'sell';
 
   const closeShop = () => { modal.hidden = true; activeShop = null; activeGas = null; };
   const renderShop = () => {
     if (!activeShop) return;
     const it = items(), h = [];
-    const li = (title, desc, btnTxt, act, dis, subBtn) =>
-      `<li><b>${title}</b>${subBtn || `<button data-fa="${act}" ${dis ? 'disabled' : ''}>${btnTxt}</button>`}<p>${desc}</p></li>`;
+    const li = (title, desc, btnTxt, act, dis, subBtn, pillHtml = '', btnCls = '') =>
+      `<li><div class="ph-row-head"><b>${title}</b>${pillHtml}</div>${subBtn || `<button data-fa="${act}" ${btnCls ? `class="${btnCls}"` : ''} ${dis ? 'disabled' : ''}>${btnTxt}</button>`}<p>${desc}</p></li>`;
     if (activeShop === 'gen') {
       const hv = inBag().hv + stored().hv, meatVal = total('meat') * 6;
-      h.push(li('Contracts & Jobs Board', 'Open the multi-category contract board & gold waypoints.', 'Open Board', 'jobs', false));
-      h.push(li('Sell Pelts & Hides', `Hides: ${total('hide')} (bag + cabin)`, `Sell $${hv}`, 'sellHide', hv <= 0));
-      h.push(li('Sell Game Meat', `Meat: ${total('meat')} cuts`, `Sell $${meatVal}`, 'sellMeat', meatVal <= 0));
-      h.push(li('Timber Bundle (+15 Wood)', 'Delivered straight to your cabin stores.', 'Buy $50', 'buyWood', G.cash < 50));
-      h.push(li('Stone Bundle (+15 Stone)', 'Delivered straight to your cabin stores.', 'Buy $55', 'buyStone', G.cash < 55));
-      h.push(li('Scrap Bundle (+15 Scrap)', 'Delivered straight to your cabin stores.', 'Buy $65', 'buyScrap', G.cash < 65));
-      h.push(li('Sleeping Bag', 'Quick field rest anywhere from your bag.', (it.bedroll || 0) ? 'Owned' : 'Buy $90', 'buyBedroll', !!(it.bedroll || 0) || G.cash < 90));
-      h.push(li('Camp Tent Kit', 'Full pitchable camp tent & cooking fire.', G.campKit ? 'Owned' : 'Buy $250', 'buyTent', !!G.campKit || G.cash < 250));
-      h.push(li('Portable Lantern', 'Warm glowing hand lantern for night exploration.', (it.lantern || 0) ? 'Owned' : 'Buy $75', 'buyLantern', !!(it.lantern || 0) || G.cash < 75));
-      h.push(`<li><b>Backpack Upgrades</b><em>${window._PH_BAGS?.[window._PH_BAG_TIER?.()]?.name || 'Starter Pack'} (${window._PH_BAG_SIZE?.() || 20})</em><p>Larger packs carry more timber, stone, meat, hides, bones &amp; fish.</p></li>`);
-      for (const [bk, b] of Object.entries(window._PH_BAGS || {})) {
-        const curSz = window._PH_BAG_SIZE?.() || 20, eq = window._PH_BAG_TIER?.() === bk;
-        const lbl = eq ? 'Equipped' : b.size <= curSz ? 'Owned' : `Buy $${b.price}`;
-        h.push(`<li><b>${b.name} (${b.size} slots)</b><button data-fa="buyPack" data-pk="${bk}" ${b.size <= curSz || G.cash < b.price ? 'disabled' : ''}>${lbl}</button><p>${b.price ? `Upgrade backpack capacity to ${b.size}` : 'Default starter pack'}</p></li>`);
+      const gTabs = `<div class="ph-tabs"><button data-fa="gtab" data-gt="sell" class="${genTab === 'sell' ? 'on' : ''}">Jobs &amp; Sell</button><button data-fa="gtab" data-gt="supplies" class="${genTab === 'supplies' ? 'on' : ''}">Supplies</button><button data-fa="gtab" data-gt="packs" class="${genTab === 'packs' ? 'on' : ''}">Packs</button></div>`;
+      if (genTab === 'sell') {
+        h.push(li('Contracts & Jobs Board', 'Pick jobs for gold waypoints & cash payouts.', 'Open Board', 'jobs', false, null, '<span class="ph-pill buy">Jobs</span>', 'is-buy'));
+        h.push(li('Sell Pelts & Hides', `Hides: ${total('hide')} (bag + cabin)`, hv > 0 ? `Sell $${hv}` : 'Empty', 'sellHide', hv <= 0, null, `<span class="ph-pill ${hv > 0 ? 'sell' : 'locked'}">${hv > 0 ? '$' + hv : 'None'}</span>`, hv > 0 ? 'is-sell' : ''));
+        h.push(li('Sell Game Meat', `Meat: ${total('meat')} cuts`, meatVal > 0 ? `Sell $${meatVal}` : 'Empty', 'sellMeat', meatVal <= 0, null, `<span class="ph-pill ${meatVal > 0 ? 'sell' : 'locked'}">${meatVal > 0 ? '$' + meatVal : 'None'}</span>`, meatVal > 0 ? 'is-sell' : ''));
+      } else if (genTab === 'supplies') {
+        h.push(li('Timber Bundle (+15)', 'Delivered straight to your cabin stores.', 'Buy $50', 'buyWood', G.cash < 50, null, '<span class="ph-pill buy">$50</span>', 'is-buy'));
+        h.push(li('Stone Bundle (+15)', 'Delivered straight to your cabin stores.', 'Buy $55', 'buyStone', G.cash < 55, null, '<span class="ph-pill buy">$55</span>', 'is-buy'));
+        h.push(li('Scrap Bundle (+15)', 'Delivered straight to your cabin stores.', 'Buy $65', 'buyScrap', G.cash < 65, null, '<span class="ph-pill buy">$65</span>', 'is-buy'));
+        h.push(li('Sleeping Bag', 'Quick field rest anywhere from your bag.', (it.bedroll || 0) ? 'Owned' : 'Buy $90', 'buyBedroll', !!(it.bedroll || 0) || G.cash < 90, null, (it.bedroll || 0) ? '<span class="ph-pill owned">Owned</span>' : '<span class="ph-pill buy">$90</span>', (it.bedroll || 0) ? 'is-own' : 'is-buy'));
+        h.push(li('Camp Tent Kit', 'Full pitchable camp tent & cooking fire.', G.campKit ? 'Owned' : 'Buy $250', 'buyTent', !!G.campKit || G.cash < 250, null, G.campKit ? '<span class="ph-pill owned">Owned</span>' : '<span class="ph-pill buy">$250</span>', G.campKit ? 'is-own' : 'is-buy'));
+        h.push(li('Portable Lantern', 'Warm glowing hand lantern for night exploration.', (it.lantern || 0) ? 'Owned' : 'Buy $75', 'buyLantern', !!(it.lantern || 0) || G.cash < 75, null, (it.lantern || 0) ? '<span class="ph-pill owned">Owned</span>' : '<span class="ph-pill buy">$75</span>', (it.lantern || 0) ? 'is-own' : 'is-buy'));
+      } else {
+        for (const [bk, b] of Object.entries(window._PH_BAGS || {})) {
+          const curSz = window._PH_BAG_SIZE?.() || 20, eq = window._PH_BAG_TIER?.() === bk, own = b.size <= curSz;
+          const lbl = eq ? 'Equipped' : own ? 'Owned' : `Buy $${b.price}`;
+          const pill = eq ? '<span class="ph-pill equipped">Equipped</span>' : own ? '<span class="ph-pill owned">Owned</span>' : `<span class="ph-pill buy">$${b.price}</span>`;
+          h.push(`<li><div class="ph-row-head"><b>${b.name} (${b.size})</b>${pill}</div><button data-fa="buyPack" data-pk="${bk}" class="${eq ? 'is-eq' : own ? 'is-own' : 'is-buy'}" ${own || G.cash < b.price ? 'disabled' : ''}>${lbl}</button><p>${b.price ? `Expand pack capacity to ${b.size} slots` : 'Starter pack included'}</p></li>`);
+        }
       }
-      modal.innerHTML = `<div class="sheet"><header><h1>General Store &amp; Trading Post</h1><button data-fa="close">Close</button></header><p style="margin:6px 0;font-size:13px">Cash: <b>$${G.cash}</b> · ${BIOME.name} Outpost</p><ul>${h.join('')}</ul></div>`;
+      modal.innerHTML = `<div class="sheet"><header><h1>General Store</h1><button data-fa="close">Close</button></header><p style="margin:6px 0 0;font-size:13px">Cash: <b>$${G.cash.toLocaleString()}</b> · ${BIOME.name}</p>${gTabs}<ul>${h.join('')}</ul></div>`;
     } else if (activeShop === 'gas') {
       const f = getFuel(), c = getCond(), refCost = Math.max(0, Math.ceil((100 - f) * 0.4)), repCost = Math.max(0, Math.ceil((100 - c) * 0.45));
-      h.push(li(`Refuel Tank (${Math.round(f)}%)`, 'Tops up the active vehicle to 100%.', f >= 99 ? 'Full' : `Fill $${refCost}`, 'refuel', f >= 99 || G.cash < refCost));
-      h.push(li(`Field-Repair Truck (${Math.round(c)}%)`, 'Patches body & mechanical wear back to 100%.', c >= 99 ? 'Good' : `Repair $${repCost}`, 'repair', c >= 99 || G.cash < repCost));
-      h.push(li('Vending: Hot Coffee', 'Energy +55, Health +10.', 'Buy $12', 'coffee', G.cash < 12));
-      h.push(li('Vending: Trail Snacks', 'Food +45, Energy +15.', 'Buy $10', 'snack', G.cash < 10));
-      h.push(li(`Spare Jerry Can (${it.jerry || 0})`, 'Carry in bag/truck — adds +55% fuel anywhere.', 'Buy $35', 'buyJerry', G.cash < 35));
-      h.push(li(`Field Repair Kit (${it.repair || 0})`, 'Carry in bag/truck — repairs +50% anywhere.', 'Buy $35', 'buyRepKit', G.cash < 35));
-      modal.innerHTML = `<div class="sheet"><header><h1>${activeGas?.name || 'Gas & Repair'}</h1><button data-fa="close">Close</button></header><p style="margin:6px 0;font-size:13px">Cash: <b>$${G.cash}</b> · Fuel: ${Math.round(f)}% · Cond: ${Math.round(c)}%</p><ul>${h.join('')}</ul></div>`;
+      h.push(li(`Refuel Tank (${Math.round(f)}%)`, 'Tops up the active vehicle to 100%.', f >= 99 ? 'Full' : `Buy $${refCost}`, 'refuel', f >= 99 || G.cash < refCost, null, f >= 99 ? '<span class="ph-pill owned">Full</span>' : `<span class="ph-pill buy">$${refCost}</span>`, f >= 99 ? 'is-own' : 'is-buy'));
+      h.push(li(`Repair Truck (${Math.round(c)}%)`, 'Patches body & mechanical wear to 100%.', c >= 99 ? 'Good' : `Buy $${repCost}`, 'repair', c >= 99 || G.cash < repCost, null, c >= 99 ? '<span class="ph-pill owned">Good</span>' : `<span class="ph-pill buy">$${repCost}</span>`, c >= 99 ? 'is-own' : 'is-buy'));
+      h.push(li('Hot Coffee', 'Energy +55, Health +10.', 'Buy $12', 'coffee', G.cash < 12, null, '<span class="ph-pill buy">$12</span>', 'is-buy'));
+      h.push(li('Trail Snacks', 'Food +45, Energy +15.', 'Buy $10', 'snack', G.cash < 10, null, '<span class="ph-pill buy">$10</span>', 'is-buy'));
+      h.push(li(`Spare Jerry Can`, `Carry in bag (+55% fuel). Have: ${it.jerry || 0}`, 'Buy $35', 'buyJerry', G.cash < 35, null, '<span class="ph-pill buy">$35</span>', 'is-buy'));
+      h.push(li(`Field Repair Kit`, `Carry in bag (+50% repair). Have: ${it.repair || 0}`, 'Buy $35', 'buyRepKit', G.cash < 35, null, '<span class="ph-pill buy">$35</span>', 'is-buy'));
+      modal.innerHTML = `<div class="sheet"><header><h1>${activeGas?.name || 'Gas & Repair'}</h1><button data-fa="close">Close</button></header><p style="margin:6px 0;font-size:13px">Cash: <b>$${G.cash.toLocaleString()}</b> · Fuel: ${Math.round(f)}% · Cond: ${Math.round(c)}%</p><ul>${h.join('')}</ul></div>`;
     } else if (activeShop === 'bank') {
       const bal = Math.floor(G.bankBalance || 0), cash = Math.floor(G.cash || 0);
-      h.push(li('Deposit $100', 'Move cash safely into the vault.', 'Deposit', 'dep100', cash < 100));
-      h.push(li('Deposit $500', 'Move cash safely into the vault.', 'Deposit', 'dep500', cash < 500));
-      h.push(li('Deposit All', 'Stow all pocket cash in the vault.', cash > 0 ? `+$${cash}` : 'Empty', 'depAll', cash <= 0));
-      h.push(li('Withdraw $100', 'Move vault savings back to your pocket.', 'Withdraw', 'wd100', bal < 100));
-      h.push(li('Withdraw $500', 'Move vault savings back to your pocket.', 'Withdraw', 'wd500', bal < 500));
-      h.push(li('Withdraw All', 'Withdraw your full vault balance.', bal > 0 ? `+$${bal}` : 'Empty', 'wdAll', bal <= 0));
-      modal.innerHTML = `<div class="sheet"><header><h1>Frontier Bank &amp; Assay</h1><button data-fa="close">Close</button></header><p style="margin:6px 0;font-size:13px">Pocket: <b>$${cash.toLocaleString()}</b> · Vault: <b style="color:#ffd24a">$${bal.toLocaleString()}</b><br><small style="opacity:.82">Earns +2% interest each in-game day.</small></p><ul>${h.join('')}</ul></div>`;
+      modal.innerHTML = `<div class="sheet"><header><h1>Frontier Bank</h1><button data-fa="close">Close</button></header>`
+        + `<div class="ph-bank-grid"><div class="ph-bank-card"><small>Pocket Cash</small><strong>$${cash.toLocaleString()}</strong></div><div class="ph-bank-card vault"><small>Vault Balance (+2%/day)</small><strong>$${bal.toLocaleString()}</strong></div></div>`
+        + `<div class="ph-bank-btns">`
+        + `<button class="dep" data-fa="dep100" ${cash < 100 ? 'disabled' : ''}>Deposit $100</button><button class="wd" data-fa="wd100" ${bal < 100 ? 'disabled' : ''}>Withdraw $100</button>`
+        + `<button class="dep" data-fa="dep500" ${cash < 500 ? 'disabled' : ''}>Deposit $500</button><button class="wd" data-fa="wd500" ${bal < 500 ? 'disabled' : ''}>Withdraw $500</button>`
+        + `<button class="dep" data-fa="depAll" ${cash <= 0 ? 'disabled' : ''}>Deposit All</button><button class="wd" data-fa="wdAll" ${bal <= 0 ? 'disabled' : ''}>Withdraw All</button>`
+        + `</div></div>`;
     } else if (activeShop === 'jobs') {
       const act = window._PH_JOBS?.activeJob?.();
       const list = (G.jobs || []).filter(Boolean);
@@ -9202,16 +9372,17 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
       const rows = list.map(j => {
         const on = act && act.id === j.id;
         const stars = '★'.repeat(Math.max(1, Math.min(3, j.diff | 0))) + '☆'.repeat(3 - Math.max(1, Math.min(3, j.diff | 0)));
-        const btn = on ? '<button data-fa="jabn" style="background:#ffd24a;color:#1b1408">Active</button>' : `<button data-fa="jacc" data-jid="${esc(j.id)}">Accept</button>`;
-        return `<li><b>${esc(j.title)} <span style="color:#ffd24a">${stars}</span></b>${btn}<p><em>$${j.pay}${j.bonus ? ' + $' + j.bonus + ' bonus' : ''}</em> · ${esc(j.desc || j.obj)}</p></li>`;
+        const btn = on ? '<button data-fa="jabn" class="is-eq">Active</button>' : `<button data-fa="jacc" data-jid="${esc(j.id)}" class="is-buy">Accept</button>`;
+        return `<li><div class="ph-row-head"><b>${esc(j.title)} <span style="color:#ffd24a">${stars}</span></b>${on ? '<span class="ph-pill equipped">Active</span>' : `<span class="ph-pill sell">$${j.pay}</span>`}</div>${btn}<p>${j.bonus ? '+$' + j.bonus + ' bonus · ' : ''}${esc(j.desc || j.obj)}</p></li>`;
       }).join('');
-      modal.innerHTML = `<div class="sheet"><header><h1>Contract Board</h1><button data-fa="backGen">Back</button></header><p style="margin:6px 0;font-size:13px">${act ? 'Active: <b>' + esc(act.title) + '</b> — ' + esc(act.obj) : 'Pick a contract for a gold waypoint & cash payout.'}</p><button data-fa="jref" style="margin-bottom:8px;width:100%">Refresh Contracts</button><ul>${rows || '<li><b>No contracts available</b><p>Tap Refresh Contracts.</p></li>'}</ul></div>`;
+      modal.innerHTML = `<div class="sheet"><header><h1>Contract Board</h1><button data-fa="backGen">Back</button></header><p style="margin:6px 0;font-size:13px">${act ? 'Active: <b>' + esc(act.title) + '</b> — ' + esc(act.obj) : 'Pick a contract for a gold waypoint & cash payout.'}</p><button data-fa="jref" class="is-buy" style="margin-bottom:8px;width:100%">Refresh Contracts</button><ul>${rows || '<li><b>No contracts available</b><p>Tap Refresh Contracts.</p></li>'}</ul></div>`;
     }
   };
   modal.onclick = e => {
-    const a = e.target.closest('button')?.dataset?.fa;
+    const btn = e.target.closest('button'), a = btn?.dataset?.fa;
     if (!a) return;
     if (a === 'close') { closeShop(); return; }
+    if (a === 'gtab') { genTab = btn.dataset.gt || 'sell'; renderShop(); return; }
     const it = items();
     if (a === 'jobs') {
       activeShop = 'jobs';
@@ -9268,7 +9439,7 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
   gasBtn.onclick = () => { activeGas = nearGas(); if (!activeGas) return; activeShop = 'gas'; modal.hidden = false; renderShop(); };
   /* --- Frontier Motors Showroom & Fleet Dealership UI + Turntable Camera --- */
   const dealerCss = document.createElement('style');
-  dealerCss.textContent = `#dealerui{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:460px;margin:auto;z-index:5;background:rgba(13,24,31,.94);border:1px solid #38bdf866;color:#f3efdd;border-radius:14px;padding:10px;display:grid;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.5)}#dealerui[hidden]{display:none}#dealerui header{display:flex;justify-content:space-between;align-items:center}#dealerui h2{margin:0;font-size:17px;color:#7dd3fc}#dealerui .dtabs,#dealerui .dchips,#dealerui .dacts{display:flex;gap:6px;flex-wrap:wrap}#dealerui .dchips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}#dealerui button{min-height:40px;padding:7px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:#1b303c;color:#f3efdd;font-weight:600;cursor:pointer;white-space:nowrap;touch-action:manipulation}#dealerui button.on{background:#38bdf8;color:#08202c;border-color:#7dd3fc}#dealerui button:disabled{opacity:.48;cursor:default}#dealerui p{margin:0;font-size:12px;opacity:.88}`;
+  dealerCss.textContent = `#dealerui{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:460px;margin:auto;z-index:5;background:rgba(13,24,31,.95);border:1.5px solid #38bdf866;color:#f3efdd;border-radius:14px;padding:11px;display:grid;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.5)}#dealerui[hidden]{display:none}#dealerui header{display:flex;justify-content:space-between;align-items:center}#dealerui h2{margin:0;font-size:18px;color:#7dd3fc}#dealerui .dtabs,#dealerui .dchips,#dealerui .dacts{display:flex;gap:6px;flex-wrap:wrap}#dealerui .dchips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}#dealerui button{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#1b303c;color:#f3efdd;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap;touch-action:manipulation}#dealerui button.on{background:#38bdf8;color:#08202c;border-color:#7dd3fc}#dealerui button.eq{background:#ffd24a;color:#1b1408;border-color:#ffe48a;opacity:1}#dealerui button:disabled{opacity:.48;cursor:default}#dealerui p{margin:0;font-size:12.5px;opacity:.9}`;
   document.head.appendChild(dealerCss);
   const dealerUI = document.createElement('div'); dealerUI.id = 'dealerui'; dealerUI.hidden = true; document.body.appendChild(dealerUI);
   const STD_FLEET = [['pickup','Old pickup','Dependable work truck & cargo hauler'],['t4x4','Trail 4x4','Lifted agile trail & mud runner'],['hauler','Heavy hauler','6×6 heavy cargo & towing powerhouse']];
@@ -9288,19 +9459,20 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     const isAct = cur && (cur.rare ? dealerOrig?.rare === cur.id : (!dealerOrig?.rare && (dealerOrig?.truck || 'pickup') === cur.id));
     const craftIt = cur && !cur.rare && !cur.own ? ITEMS.find(i => i.id === cur.id && i.cost) : null;
     const canCraft = craftIt && (craftIt.need || []).every(has) && Object.entries(craftIt.cost).every(([k, n]) => (G.store?.[k] || 0) >= n);
-    dealerUI.innerHTML = `<header><h2>Frontier Motors</h2><span style="font-size:12px">Cash $${G.cash.toLocaleString()}</span></header>`
-      + `<div class="dtabs"><button data-dt="showroom" class="${dealerTab === 'showroom' ? 'on' : ''}">Showroom (${STD_FLEET.length})</button><button data-dt="fleet" class="${dealerTab === 'fleet' ? 'on' : ''}">Barn-Find Fleet (${rares.length})</button></div>`
+    dealerUI.innerHTML = `<header><h2>Frontier Motors</h2><span style="font-size:13px">Cash <b>$${G.cash.toLocaleString()}</b></span></header>`
+      + `<div class="dtabs"><button data-dt="showroom" style="flex:1" class="${dealerTab === 'showroom' ? 'on' : ''}">Showroom (${STD_FLEET.length})</button><button data-dt="fleet" style="flex:1" class="${dealerTab === 'fleet' ? 'on' : ''}">Barn-Find Fleet (${rares.length})</button></div>`
       + (list.length
         ? `<div class="dchips">${list.map(v => {
             const on = cur && v.id === cur.id && v.rare === cur.rare;
-            const badge = v.own ? (v.rare ? 'Fleet' : 'Owned') : `$${v.price.toLocaleString()}`;
-            return `<button data-dv="${v.id}" data-dr="${v.rare ? 1 : 0}" class="${on ? 'on' : ''}">${v.name} · ${badge}</button>`;
-          }).join('')}</div><p>${cur ? cur.desc : ''} · Drag screen above to spin preview</p>`
-        : `<p>No restored Barn-Find vehicles yet. Tow rare wrecks to the Mechanic's Garage to restore and unlock them in your fleet!</p>`)
+            const eq = v.rare ? dealerOrig?.rare === v.id : (!dealerOrig?.rare && (dealerOrig?.truck || 'pickup') === v.id);
+            const pill = eq ? '<span class="ph-pill equipped">Equipped</span>' : v.own ? '<span class="ph-pill owned">Owned</span>' : `<span class="ph-pill buy">$${v.price.toLocaleString()}</span>`;
+            return `<button data-dv="${v.id}" data-dr="${v.rare ? 1 : 0}" class="${on ? 'on' : ''}">${v.name} ${pill}</button>`;
+          }).join('')}</div><p>${cur ? cur.desc : ''} · Drag above to rotate</p>`
+        : `<p>No restored Barn-Find vehicles yet. Tow rare wrecks to the Mechanic's Garage to unlock them!</p>`)
       + `<div class="dacts"><button data-da="close">Close</button>`
       + (cur ? (cur.own
-          ? `<button data-da="drive" class="on" ${isAct ? 'disabled' : ''}>${isAct ? 'Currently Driving' : 'Drive Now'}</button>`
-          : `<button data-da="buy" class="on" ${G.cash < cur.price ? 'disabled' : ''}>Buy · $${cur.price.toLocaleString()}</button>${craftIt ? `<button data-da="craft" ${canCraft ? '' : 'disabled'}>Build (${Object.entries(craftIt.cost).map(([k, n]) => `${n} ${k}`).join(', ')})</button>` : ''}`)
+          ? `<button data-da="drive" style="flex:1" class="${isAct ? 'eq' : 'on'}" ${isAct ? 'disabled' : ''}>${isAct ? 'Equipped' : 'Drive Now'}</button>`
+          : `<button data-da="buy" style="flex:1" class="on" ${G.cash < cur.price ? 'disabled' : ''}>Buy ($${cur.price.toLocaleString()})</button>${craftIt ? `<button data-da="craft" ${canCraft ? '' : 'disabled'}>Build</button>` : ''}`)
         : '')
       + `</div>`;
   };
@@ -9367,19 +9539,20 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
   addEventListener('pointerup', () => { dealerDrag = null; });
   addEventListener('pointermove', e => { if (dealerOpen && dealerDrag !== null) { dealerSpin += (e.clientX - dealerDrag) * 0.012; dealerDrag = e.clientX; } });
   const driveDealer = drive; drive = function(dt) { if (!dealerOpen) driveDealer(dt); };
+  const _dlP = new THREE.Vector3(), _dlQ = new THREE.Quaternion(), _dlBR = new THREE.Euler(), _dlWY = [];
   const drawDealer = R.render.bind(R);
   R.render = (s, c) => {
     if (dealerOpen) {
       const w = innerWidth, h = innerHeight, bar = $('top').getBoundingClientRect(), top = Math.max(0, bar.bottom);
       const trailerObj = scene.getObjectByName('trailer');
-      const savedP = truck.position.clone(), savedQ = truck.quaternion.clone(), savedBY = body.position.y, savedBR = body.rotation.clone();
-      const savedWY = wheels.map(wh => wh.w.position.y);
+      _dlP.copy(truck.position); _dlQ.copy(truck.quaternion); const savedBY = body.position.y; _dlBR.copy(body.rotation);
+      for (let i = 0; i < wheels.length; i++) _dlWY[i] = wheels[i].w.position.y;
       const savedV = truck.visible, savedPV = person.visible, savedRV = trailerObj ? trailerObj.visible : false, savedFov = c.fov;
       try {
         truck.position.set(DEALER_PAD.x, DEALER_PAD.y, DEALER_PAD.z);
         truck.rotation.set(0, DEALER.face + dealerSpin, 0);
         body.position.y = lift; body.rotation.set(0, 0, 0);
-        wheels.forEach(wh => { wh.w.position.y = 0.68 * wh.w.scale.x; });
+        for (let i = 0; i < wheels.length; i++) wheels[i].w.position.y = 0.68 * wheels[i].w.scale.x;
         if (typeof updateSuspRig === 'function') updateSuspRig();
         truck.visible = true; person.visible = false; if (trailerObj) trailerObj.visible = false;
         const aspect = w / Math.max(1, h);
@@ -9392,9 +9565,9 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
         c.setViewOffset(w, h, 0, (dealerUI.offsetHeight + 12 - top) / 2, w, h);
         drawDealer(s, c);
       } finally {
-        truck.position.copy(savedP); truck.quaternion.copy(savedQ);
-        body.position.y = savedBY; body.rotation.copy(savedBR);
-        wheels.forEach((wh, i) => { wh.w.position.y = savedWY[i]; });
+        truck.position.copy(_dlP); truck.quaternion.copy(_dlQ);
+        body.position.y = savedBY; body.rotation.copy(_dlBR);
+        for (let i = 0; i < wheels.length; i++) wheels[i].w.position.y = _dlWY[i];
         if (typeof updateSuspRig === 'function') updateSuspRig();
         truck.visible = savedV; person.visible = savedPV; if (trailerObj) trailerObj.visible = savedRV;
         if (c.fov !== savedFov) { c.fov = savedFov; c.updateProjectionMatrix(); }
@@ -9424,8 +9597,8 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     menuF();
     if (document.querySelector('#sheet h1').textContent !== 'Garage') return;
     const f = getFuel(), c = getCond();
-    const s = `<li><b>Garage Fuel &amp; Service</b><button data-gserv="fill" ${f >= 99 ? 'disabled' : ''}>Refuel Free</button><p>Fuel ${Math.round(f)}% · Truck Cond ${Math.round(c)}%</p></li>` +
-      (c < 99 ? `<li><b>Quick Service Repair</b><button data-gserv="fix">Repair Free</button><p>Restores body &amp; engine wear at your home yard.</p></li>` : '');
+    const s = `<li><div class="ph-row-head"><b>Garage Fuel &amp; Service</b><span class="ph-pill ${f >= 99 ? 'owned' : 'buy'}">${f >= 99 ? 'Full' : Math.round(f) + '%'}</span></div><button data-gserv="fill" class="${f >= 99 ? 'is-own' : 'is-buy'}" ${f >= 99 ? 'disabled' : ''}>${f >= 99 ? 'Full' : 'Refuel Free'}</button><p>Fuel ${Math.round(f)}% · Truck Cond ${Math.round(c)}%</p></li>` +
+      (c < 99 ? `<li><div class="ph-row-head"><b>Quick Service Repair</b><span class="ph-pill buy">${Math.round(c)}%</span></div><button data-gserv="fix" class="is-buy">Repair Free</button><p>Restores body &amp; engine wear at your home yard.</p></li>` : '');
     $('items').insertAdjacentHTML('afterbegin', s);
   };
   $('menu').addEventListener('click', e => {
@@ -9533,6 +9706,9 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     vHud.hidden = !showVeh;
     if (showVeh) {
       const kmh = Math.round(Math.abs(car.v) * 3.6);
+      const su = window._PH_SPEED_UNIT === 'kmh' ? 'kmh' : 'mph';
+      const dispSpd = su === 'kmh' ? kmh : Math.round(Math.abs(car.v) * 2.23694);
+      const unitLbl = su === 'kmh' ? 'KM/H' : 'MPH';
       const low = !!window._PH_GEAR?.low;
       const psi = window._PH_TIRE?.psi ?? 35;
       const pfx = window._PH_TIRE?.fx?.();
@@ -9543,10 +9719,10 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
         : low ? (kmh < 10 ? '1' : kmh < 18 ? '2' : kmh < 27 ? '3' : '4')
               : (kmh < 19 ? '1' : kmh < 39 ? '2' : kmh < 61 ? '3' : '4');
       const f = Math.max(0, Math.min(100, getFuel())), c = Math.max(0, Math.min(100, getCond()));
-      const key = kmh + '|' + gear + '|' + (low ? 1 : 0) + '|' + psi + pSt + '|' + Math.round(f) + (f <= 0 ? '!' : '') + '|' + Math.round(c);
+      const key = dispSpd + su + '|' + gear + '|' + (low ? 1 : 0) + '|' + psi + pSt + '|' + Math.round(f) + (f <= 0 ? '!' : '') + '|' + Math.round(c);
       if (key !== lastHudF) {
         lastHudF = key;
-        $('vehSpd').innerHTML = kmh + '<small>KM/H</small>';
+        $('vehSpd').innerHTML = dispSpd + '<small>' + unitLbl + '</small>';
         $('vehGear').textContent = gear;
         $('lhL').classList.toggle('on', low);
         $('lhH').classList.toggle('on', !low);
