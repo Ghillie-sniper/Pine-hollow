@@ -2620,14 +2620,14 @@ let selSlot=getLastSlot();
 const setLastSlot=n=>{selSlot=n>=1&&n<=3?n:1;try{localStorage.setItem(LAST_SLOT_KEY,String(selSlot));}catch(e){}};
 const syncPlayBtn=()=>{const b=$('playnow');if(b){b.textContent=`Play (Slot ${selSlot})`;b.setAttribute('aria-label',`Play save slot ${selSlot}`);}};
 function slots(){$('slots').innerHTML=[1,2,3].map(n=>{const d=read(n),on=n===selSlot;return `<div class="slot" style="margin-bottom:8px"><button data-pick="${n}" class="${on?'on':''}" aria-pressed="${on}"><b>${on?'✓ ':''}Slot ${n}</b><br>${d?`$${d.cash??650} · ${{pickup:'Old pickup',t4x4:'Trail 4x4',hauler:'Heavy hauler'}[d.truck]} · ${d.own.length} upgrades`:'Empty: start new game'}</button>${d?`<button data-del="${n}">${sure2===n?'Confirm?':'Delete'}</button>`:''}</div>`;}).join('');syncPlayBtn();}
-function openStart(){selSlot=getLastSlot();keepPos();playing=false;peek=false;sure2=0;setMap(false);document.body.classList.remove('peek');$('menu').hidden=true;$('bag').hidden=true;$('start').hidden=false;const db=$('devbtn'),dp=$('devpane'),ds=$('devsecret');if(db)db.hidden=true;if(dp)dp.hidden=true;if(ds)ds.hidden=false;stickX=stickY=0;for(const k in keys)keys[k]=false;window._PH_SYNC_ULTRA_UI?.();slots();}
+function openStart(){selSlot=getLastSlot();keepPos();playing=false;peek=false;sure2=0;setMap(false);document.body.classList.remove('peek');$('menu').hidden=true;$('bag').hidden=true;$('start').hidden=false;const db=$('devbtn'),dp=$('devpane'),ds=$('devsecret'),pd=$('pausedevbtn');if(db)db.hidden=false;if(dp)dp.hidden=true;if(ds)ds.hidden=false;if(pd)pd.hidden=true;stickX=stickY=0;for(const k in keys)keys[k]=false;window._PH_SYNC_ULTRA_UI?.();slots();}
 let charFor=()=>({skin:1}),charModel=null;
 function loadSlot(n){setLastSlot(n);SAVE=key(n);leaveRides();
  if(!read(n))try{const raw=localStorage.getItem(SAVE);if(raw)localStorage.setItem(SAVE+'.bak',raw);}catch(e){}
  G=read(n)||{own:[],truck:'pickup',load:{wood:0,stone:0,scrap:0,engine:0},store:{wood:0,stone:0,scrap:0,engine:0}};G.cash??=650;G.bankBalance??=0;G.fit??={};G.char??=charFor(n);
  towed=hook=near=null;for(const w of wrecks)resetWreck(w);for(const q of nodes){q.back=0;q.g.visible=q.mark.visible=!ARENA;}
  const fits=o=>!o||(Number.isFinite(o.x)&&Number.isFinite(o.z)&&Math.abs(o.x)<W/2-16&&Math.abs(o.z)<H/2-16&&ground(o.x,o.z)>=WATER+.15&&!solids.some(s=>s.r>=1.5&&Math.hypot(o.x-s.x,o.z-s.z)<s.r+.8)),p=G.pos&&fits(G.pos)&&fits(G.pos.man)?G.pos:{x:CABIN.x+4,z:CABIN.z+3,a:CABIN_FACE};Object.assign(car,{x:p.x,z:p.z,a:p.a},{v:0,vx:0,vz:0,steer:0,acc:0});
- if(p.man)Object.assign(man,p.man);else Object.assign(man,{x:p.x,z:p.z,a:p.a});driveYaw=drivePitch=camYaw=camPitch=camHeld=0;setFoot(!!p.man);const bed=bedSpawn();if(bed)wakeAtBed(bed);playing=true;snap=true;$('start').hidden=true;const db=$('devbtn'),ds=$('devsecret');if(db)db.hidden=false;if(ds)ds.hidden=true;save();dress();hud();}
+ if(p.man)Object.assign(man,p.man);else Object.assign(man,{x:p.x,z:p.z,a:p.a});driveYaw=drivePitch=camYaw=camPitch=camHeld=0;setFoot(!!p.man);const bed=bedSpawn();if(bed)wakeAtBed(bed);playing=true;snap=true;$('start').hidden=true;const db=$('devbtn'),ds=$('devsecret'),pd=$('pausedevbtn');if(db)db.hidden=false;if(ds)ds.hidden=true;if(pd)pd.hidden=false;save();dress();hud();}
 $('slots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.pick){setLastSlot(+d.pick);slots();}
  else if(d.load)loadSlot(+d.load);
@@ -2944,8 +2944,8 @@ function walk(dt){
  const worldCam=man.a+camYaw;
  const mvX=Math.sin(worldCam)*fwd-Math.cos(worldCam)*str,mvZ=Math.cos(worldCam)*fwd+Math.sin(worldCam)*str;
  const spd=Math.hypot(mvX,mvZ);
- /* Smooth body rotation: snap smoothly to camera aim when armed/firing, or toward movement direction when walking; free 360° orbit when standing still unarmed */
- if(armedNow||_fireTurnT>0){
+ /* Smooth body rotation + free 360° camera orbit both standing still and moving; only align toward camera aim while firing */
+ if(_fireTurnT>0){
   const targetCam=worldCam+turn*dt*2.6;
   const step=_angDiff(targetCam,man.a)*(1-Math.exp(-15*dt));
   man.a+=step;camYaw=_angDiff(targetCam,man.a);
@@ -3007,7 +3007,7 @@ function frame(now){
    if(playing){camYaw-=lookX*Math.abs(lookX)*dt*2.8;camPitch=Math.max(-.35,Math.min(.8,camPitch+lookY*Math.abs(lookY)*dt*1.6));}
    const armedCam=typeof GUNS!=='undefined'&&typeof hk==='function'&&!!GUNS[hk().sel]&&(typeof aimBlocked!=='function'||!aimBlocked());
    const ya=man.a+camYaw,fx=Math.sin(ya),fz=Math.cos(ya),rx=-fz,rz=fx;
-   const el=camPitch*.85,dist=armedCam?3.05:3.4,sh=armedCam?.72:.65,baseH=crouched?1.32:1.75,lookH=crouched?1.26:1.62;
+   const el=camPitch*.85,dist=armedCam?4.2:4.6,sh=armedCam?.62:.55,baseH=crouched?1.55:2.0,lookH=crouched?1.32:1.68;
    const dh=dist*Math.cos(el);
    want.set(man.x-fx*dh+rx*sh,_camFootY+baseH+dist*Math.sin(el),man.z-fz*dh+rz*sh);
    want.y=Math.max(want.y,ground(want.x,want.z)+.55);
@@ -4345,9 +4345,21 @@ const setUltraShadows=on=>{
 let fpsWin=0,fpsFrames=0,fpsWarm=2.5;
 const resetFps=()=>{fpsWin=0;fpsFrames=0;fpsWarm=2.5;};
 const syncDevUltraBtn=()=>{const ub=document.querySelector('#devpane [data-dev^="Ultra"]');if(ub){ub.classList.toggle('on',ULTRA);ub.textContent='Ultra Graphics: '+(ULTRA?'On':'Off');}};
-const syncStartUltraBtn=()=>{const sb=document.getElementById('ultrabtn');if(sb){sb.classList.toggle('on',ULTRA);sb.setAttribute('aria-pressed',ULTRA?'true':'false');sb.textContent='Ultra (PC): '+(ULTRA?'On':'Off');sb.hidden=!(IS_PC||ULTRA);}};
+const syncStartUltraBtn=()=>{const sb=document.getElementById('ultrabtn');if(sb){sb.classList.toggle('on',ULTRA);sb.setAttribute('aria-pressed',ULTRA?'true':'false');sb.textContent='Ultra Graphics: '+(ULTRA?'On':'Off');sb.hidden=false;}};
 window._PH_SYNC_ULTRA_UI=()=>{syncDevUltraBtn();syncStartUltraBtn();};
+const syncGfxLabel=()=>{b.textContent='Graphics: '+(['Low','Med','High'][GFX]);};
+/* Safe live in-game Low/Med/High switch: never touches Ultra shaders, toneMapping, or shadow maps mid-game */
+const applyLiveGfx=()=>{
+ const fNear=ULTRA?ULTRA_FOG_NEAR:FOG_NEAR[GFX],fFar=ULTRA?ULTRA_FOG_FAR:FOG_FAR[GFX];
+ R.setPixelRatio(ULTRA?Math.min(ULTRA_DPR,DPR_CAP[GFX]+.5):Math.min(devicePixelRatio,DPR_CAP[GFX]));
+ R.setSize(innerWidth,innerHeight,false);
+ R.shadowMap.enabled=ULTRA||!FAST;sun.castShadow=ULTRA||!FAST;
+ if(!over){fog.near=fNear;fog.far=fFar;}
+ cam.far=over?2600:fFar;cam.updateProjectionMatrix();
+ syncGfxLabel();syncDevUltraBtn();syncStartUltraBtn();resetFps();
+};
 const apply=()=>{
+ if(playing){applyLiveGfx();return;}
  if(ULTRA){
   try{
    window._PH_ULTRA=true;
@@ -4365,7 +4377,6 @@ const apply=()=>{
    console.warn('Ultra setup failed, falling back to High:',err);
    ULTRA=false;window._PH_ULTRA=false;GFX=2;FAST=false;
    try{localStorage.setItem('pineUltra','0');localStorage.setItem('pineGfx','2');localStorage.setItem('pineFast','0');}catch(e){}
-   if(typeof toast==='function'&&playing)toast('Ultra unavailable on this GPU — using High');
   }
  }
  if(!ULTRA){
@@ -4384,8 +4395,13 @@ const apply=()=>{
  if(!over){fog.near=fNear;fog.far=fFar;}
  cam.far=over?2600:fFar;cam.updateProjectionMatrix();
  scene.traverse(o=>{if(o.material)for(const m of [].concat(o.material))m.needsUpdate=true;});
- b.textContent='Graphics: '+(ULTRA?'Ultra (PC)':(['Low','Med','High'][GFX]));syncDevUltraBtn();syncStartUltraBtn();resetFps();};
-window._PH_SET_ULTRA=on=>{ULTRA=!!on;window._PH_ULTRA=ULTRA;try{localStorage.setItem('pineUltra',ULTRA?'1':'0');if(ULTRA&&IS_PC)localStorage.setItem('pineGfx','3');else if(!ULTRA&&localStorage.getItem('pineGfx')==='3')localStorage.setItem('pineGfx',String(GFX));}catch(e){}apply();if(playing)toast(ULTRA?'Ultra (PC) Graphics: ON':'Ultra (PC) Graphics: OFF');};
+ syncGfxLabel();syncDevUltraBtn();syncStartUltraBtn();resetFps();};
+window._PH_SET_ULTRA=on=>{
+ ULTRA=!!on;window._PH_ULTRA=ULTRA;
+ try{localStorage.setItem('pineUltra',ULTRA?'1':'0');if(ULTRA)localStorage.setItem('pineGfx','3');else if(localStorage.getItem('pineGfx')==='3')localStorage.setItem('pineGfx',String(GFX));}catch(e){}
+ if(playing){syncDevUltraBtn();syncStartUltraBtn();toast('Return to Start Screen to apply Ultra changes safely');return;}
+ apply();
+};
 window._PH_FPS_TICK=(rawDt,active)=>{
  if(!active||ULTRA||GFX<=0||document.hidden){if(fpsWin>0||fpsFrames>0){fpsWin=0;fpsFrames=0;}return;}
  if(rawDt<=0||rawDt>.5)return;
@@ -4393,22 +4409,21 @@ window._PH_FPS_TICK=(rawDt,active)=>{
  fpsWin+=rawDt;fpsFrames++;
  if(fpsWin>=4){
   const avg=fpsFrames/fpsWin;fpsWin=0;fpsFrames=0;
-  if(avg<22&&GFX>0){GFX--;FAST=GFX===0;apply();try{localStorage.setItem('pineGfx',String(GFX));localStorage.setItem('pineFast',FAST?'1':'0');}catch(e){}toast('Switched to smoother graphics');}
+  if(avg<22&&GFX>0){GFX--;FAST=GFX===0;applyLiveGfx();try{localStorage.setItem('pineGfx',String(GFX));localStorage.setItem('pineFast',FAST?'1':'0');}catch(e){}toast('Switched to smoother graphics');}
  }
 };
 apply();
-/* In-game Menu -> Graphics cycles Low / Med / High live for both mobile and PC (Ultra PC toggle lives on the Start Screen) */
+/* In-game Menu -> Graphics cycles Low / Med / High live without touching Ultra shaders/tone-mapping */
 b.onclick=()=>{
- if(ULTRA){ULTRA=false;GFX=0;FAST=true;try{localStorage.setItem('pineUltra','0');}catch(e){}}
- else{GFX=(GFX+1)%3;FAST=GFX===0;}
+ GFX=(GFX+1)%3;FAST=GFX===0;
  try{localStorage.setItem('pineGfx',String(GFX));localStorage.setItem('pineFast',FAST?'1':'0');}catch(e){}
- apply();};
+ applyLiveGfx();};
 const draw=R.render.bind(R);R.render=(s,c)=>{
  const fNear=ULTRA?ULTRA_FOG_NEAR:FOG_NEAR[GFX],fFar=ULTRA?ULTRA_FOG_FAR:FOG_FAR[GFX];
  if(!over){fog.near=fNear;fog.far=fFar;window._PH_WX?.fog(fog);if(ULTRA&&fog.far>fFar)fog.far=fFar;}
  const far=over?2600:Math.min(fFar,Math.max(40,Math.ceil(fog.far)));
  if(over!==(c.far>=2400)||Math.abs(c.far-far)>=2||(far===fFar&&c.far!==far)){c.far=far;c.updateProjectionMatrix();}
- if(ULTRA){try{const e=updateSkyEnv(false);if(e&&e!==window._PH_LAST_ENV){window._PH_LAST_ENV=e;applyUltraMaterials(true);}tickUltraFx();}catch(err){console.warn('Ultra frame fallback:',err);ULTRA=false;window._PH_ULTRA=false;try{localStorage.setItem('pineUltra','0');}catch(x){}apply();}}
+ if(ULTRA){try{const e=updateSkyEnv(false);if(e&&e!==window._PH_LAST_ENV){window._PH_LAST_ENV=e;applyUltraMaterials(true);}tickUltraFx();}catch(err){console.warn('Ultra frame fallback:',err);ULTRA=false;window._PH_ULTRA=false;try{localStorage.setItem('pineUltra','0');}catch(x){}applyLiveGfx();}}
  else if(_uFx){_uFx.exhaust.pts.visible=false;_uFx.kick.pts.visible=false;}
  draw(s,c);};}
 /* ===== chop trees for wood, mine rocks for stone ===== */
@@ -4472,9 +4487,9 @@ function plant(px,pz){lx=px;lz=pz;let n=0;const f=[0,0],ci=Math.round(px/2),cj=M
 let was=null,wasG=null,wasU=null;const draw=R.render.bind(R);
 R.render=(s,c)=>{const u=!!window._PH_ULTRA,best=u||!FAST;
  if(GFX!==wasG||u!==wasU){wasG=GFX;wasU=u;was=best;scene.background=best?sky:plain;
-  if(water){water.material.map=best?ripples:null;water.material.color.set(TH.water[best?0:1]);water.material.shininess=u?220:(best?110:60);water.material.specular.set(u?0xffffff:0x777777);water.material.envMap=u?(window._PH_ENV_TEX||null):null;water.material.reflectivity=u?.55:1;water.material.combine=u?THREE.MixOperation:THREE.MultiplyOperation;water.material.needsUpdate=true;}
-  sun.shadow.mapSize.set((u||GFX>1)?2048:1024,(u||GFX>1)?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
-  R.shadowMap.type=(u||GFX>1)?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;scene.traverse(o=>{if(o.material)for(const m of [].concat(o.material))m.needsUpdate=true;});}
+  if(water){water.material.map=best?ripples:null;water.material.color.set(TH.water[best?0:1]);water.material.shininess=u?220:(best?110:60);water.material.specular.set(u?0xffffff:0x777777);if(!playing){water.material.envMap=u?(window._PH_ENV_TEX||null):null;water.material.reflectivity=u?.55:1;water.material.combine=u?THREE.MixOperation:THREE.MultiplyOperation;}water.material.needsUpdate=true;}
+  if(!playing){sun.shadow.mapSize.set((u||GFX>1)?2048:1024,(u||GFX>1)?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
+   R.shadowMap.type=(u||GFX>1)?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;scene.traverse(o=>{if(o.material)for(const m of [].concat(o.material))m.needsUpdate=true;});}}
  if(u&&water&&window._PH_ENV_TEX&&water.material.envMap!==window._PH_ENV_TEX){water.material.envMap=window._PH_ENV_TEX;water.material.needsUpdate=true;}
  const near=(u||GFX>1)&&!over;grass.visible=flowers[0].visible=flowers[1].visible=near;
  if(near){const p=me();if(Math.hypot(p.x-lx,p.z-lz)>10)plant(p.x,p.z);const t=performance.now()/1000;ripples.offset.set(t*.012,t*.008);}
@@ -7430,7 +7445,7 @@ const startFpsLoop=()=>{if(_fpsLoop)return;_fpsLoop=true;let n=0,t0=performance.
 if(showFps)startFpsLoop();
 function start(){if(on)return;on=true;const sec=$('devsecret');if(sec)sec.remove();
  const css=document.createElement('style');css.textContent='#devbtn{position:fixed;left:50%;transform:translateX(-50%);top:calc(4px + env(safe-area-inset-top,0px));z-index:25;background:#b04cff;color:#fff;padding:6px 14px}#devpane{position:fixed;left:50%;transform:translateX(-50%);top:calc(46px + env(safe-area-inset-top,0px));z-index:25;width:min(300px,92vw);max-height:65vh;overflow:auto;background:rgba(20,16,32,.95);color:#f3efdd;border-radius:12px;padding:10px}#devpane[hidden]{display:none}#devpane div{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}#devpane button{min-height:38px;flex:1}#devpane .on{background:#8fd06a;color:#0f2016}';document.head.appendChild(css);
- const b=document.createElement('button');b.id='devbtn';b.textContent='Dev';b.hidden=!playing;
+ const b=document.createElement('button');b.id='devbtn';b.textContent='Dev';b.hidden=false;
  const p=document.createElement('div');p.id='devpane';p.hidden=true;
  const row=(title,kind,names)=>`<b>${title}</b><div>${names.map(n=>`<button data-${kind}="${n}">${n}</button>`).join('')}</div>`;
  const uOn=!!window._PH_ULTRA;
@@ -7438,6 +7453,8 @@ function start(){if(on)return;on=true;const sec=$('devsecret');if(sec)sec.remove
  if(uOn)p.querySelector('[data-dev^="Ultra"]')?.classList.add('on');
  if(showFps)p.querySelector('[data-dev^="Show FPS"]')?.classList.add('on');
  document.body.append(b,p);b.onclick=()=>p.hidden=!p.hidden;
+ const pauseList=document.querySelector('#pause>div');
+ if(pauseList&&!$('pausedevbtn')){const pd=document.createElement('button');pd.id='pausedevbtn';pd.textContent='Dev';pd.onclick=()=>{const ps=$('pause');if(ps)ps.hidden=true;p.hidden=false;};pauseList.appendChild(pd);}
  startFpsLoop();
  p.onclick=e=>{const t=e.target,d=t.dataset;
   if(d.wx){window._PH_WX.cycle();return;}
@@ -7454,7 +7471,7 @@ function start(){if(on)return;on=true;const sec=$('devsecret');if(sec)sec.remove
   if(d.warp){warp(d.warp);return;}
   if(d.give.includes('Cash'))G.cash+=1000;else for(const k of ['wood','stone','scrap'])G.load[k]+=50;
   save();hud();toast(`Dev: ${d.give}`);};
- toast(playing?'Dev Mode on':'Dev Mode unlocked — press Play to use');}
+ toast('Dev Mode unlocked');}
 /* hidden Dev Mode unlock trigger: ONLY works on the Start Screen / Main Menu (5 quick taps on the title or top-center) */
 {let taps=0,tapT=0;const onMenu=()=>!playing&&!$('start').hidden&&!peek;const bump=()=>{if(!onMenu())return;const now=performance.now();taps=now-tapT<2500?taps+1:1;tapT=now;if(taps>=5){taps=0;start();}};
  const sec=document.createElement('button');sec.id='devsecret';sec.type='button';sec.setAttribute('aria-label','Dev mode trigger');sec.hidden=!onMenu();
@@ -7508,11 +7525,7 @@ for(const b of [find('Graphics'),$('fp'),$('mode'),$('soundbtn'),$('honkbtn')||f
 $('tomenu').textContent='Main Menu';$('mapswap').dataset.to=$('mapswap').textContent;$('mapswap').textContent='Travel Map: '+$('mapswap').dataset.to.replace('Go to ','');
 menuB.onclick=()=>{for(const k in keys)keys[k]=false;stickX=stickY=0;pause.hidden=false;};
 $('resume').onclick=shut;list.addEventListener('click',e=>{if(['home','tomenu','honkbtn'].includes(e.target.id))shut();});
-/* drag anywhere on the right 55% to look */
-let id=null,lx=0,ly=0;
-addEventListener('pointerdown',e=>{if(id!==null||e.target.id!=='view'||e.clientX<innerWidth*.45||!playing||over||scoped)return;id=e.pointerId;lx=e.clientX;ly=e.clientY;});
-addEventListener('pointermove',e=>{if(e.pointerId!==id)return;camYaw-=(e.clientX-lx)*.008;camPitch=Math.max(-.35,Math.min(.8,camPitch+(e.clientY-ly)*.004));lx=e.clientX;ly=e.clientY;});
-for(const n of ['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerId===id)id=null;});
+/* right-side drag orbit is handled cleanly by #view pointer handler above (no duplicate listener) */
 const moves=$('moves'),stack=$('prompts');let auto=false;
 const tickH=tick;tick=function(dt){tickH(dt);
  const push=onFoot&&!crouched&&stickY<0&&Math.hypot(stickX,stickY)>.75;if(push){running=true;auto=true;}else if(auto){running=false;auto=false;}
@@ -7793,14 +7806,14 @@ guide.append(hJournal,nav,tips);
 box0.append(tabs,play,guide);
 tabs.onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;const g=b.dataset.tab==='1';play.hidden=g;guide.hidden=!g;
  for(const t of tabs.children)t.setAttribute('aria-selected',t===b);$('start').scrollTop=0;};
-const keep='#start,#pane,#book,#hbook,#charpane,#mppane,#toast,#view,script,style,link';
+const keep='#start,#pane,#book,#hbook,#charpane,#mppane,#devbtn,#devpane,#toast,#view,script,style,link';
 document.head.appendChild(el('style')).textContent=`
 #start{z-index:20;background-color:#0f2016;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 720' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2310202e'/%3E%3Cstop offset='.42' stop-color='%23234658'/%3E%3Cstop offset='.7' stop-color='%236d7c68'/%3E%3Cstop offset='1' stop-color='%23c8985a'/%3E%3C/linearGradient%3E%3CradialGradient id='sun' cx='.5' cy='.52' r='.38'%3E%3Cstop offset='0' stop-color='%23ffe3a4' stop-opacity='.52'/%3E%3Cstop offset='.55' stop-color='%23d48c46' stop-opacity='.18'/%3E%3Cstop offset='1' stop-color='%2310202e' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='1200' height='720' fill='url(%23sky)'/%3E%3Crect width='1200' height='720' fill='url(%23sun)'/%3E%3Cpath fill='%23283d46' d='M0 440L155 305 295 390 465 245 645 365 815 230 1005 375 1135 295 1200 355V720H0Z'/%3E%3Cpath fill='%231b312a' d='M0 500L120 390 255 465 395 355 560 445 730 335 900 440 1060 365 1200 455V720H0Z'/%3E%3Cpath fill='%23112219' d='M0 570L70 500 130 555 215 470 300 545 385 485 465 555 565 480 650 550 755 475 855 545 950 470 1045 545 1135 495 1200 550V720H0Z'/%3E%3Cpath fill='%230c1811' d='M0 635L65 580 115 625 180 565 240 620 315 570 390 625 475 575 555 628 640 570 725 625 815 565 895 625 975 572 1060 628 1140 578 1200 622V720H0Z'/%3E%3C/svg%3E");background-size:cover;background-position:center bottom;background-repeat:no-repeat;padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(10px + env(safe-area-inset-bottom,0px))}
 #start::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 50% 35%,rgba(12,26,18,.28),rgba(8,18,12,.76) 78%);pointer-events:none;z-index:0}
 #start>div{position:relative;z-index:1;gap:8px;grid-template-columns:minmax(0,1fr)}
 #pane,#book,#hbook{z-index:22}#charpane,#mppane{z-index:23}#toast{z-index:30}
 body:has(#start:not([hidden]))>:not(${keep}),body.peek>:not(${keep},#mapctl){visibility:hidden!important}
-body:has(#start:not([hidden])) #devbtn,body:has(#start:not([hidden])) #devpane,body:has(#start[hidden]) #devsecret{display:none!important}
+body:has(#start[hidden]) #devsecret{display:none!important}
 #start h1{text-transform:uppercase;transform:none;font-size:clamp(24px,8vw,34px);padding:4px 18px;border-width:3px}
 #stabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #srow{display:grid;grid-template-columns:1fr;gap:8px}
