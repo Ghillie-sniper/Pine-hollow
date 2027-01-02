@@ -635,9 +635,10 @@ const OLD_TRAILS=0,OLD_MUD=0;
 const atFord=(x,z)=>!ARENA&&fords.some(f=>Math.abs(x-f.x)<5&&Math.abs(z-f.z)<10);
 const YARD={x:186,z:72},PARK={x:240,z:240,r:48,y:.6},SHACK={x:20,z:-68};
 const inBog=(x,z)=>BOGS.some(b=>Math.hypot(x-b[0],z-b[1])<b[2]*1.3);
+const inTownSquare=(x,z,pad=0)=>!ARENA&&CUSTOM?.id!==7&&x>=YARD.x-84-pad&&x<=YARD.x+12+pad&&Math.abs(z-YARD.z)<=34+pad;
 const nearBuilding=(x,z,pad=0)=>{
  if(Math.hypot(x-CABIN.x,z-CABIN.z)<24+pad||Math.hypot(x-YARD.x,z-YARD.z)<18+pad||Math.hypot(x-SHACK.x,z-SHACK.z)<15+pad||Math.hypot(x-PARK.x,z-PARK.z)<PARK.r+4+pad)return true;
- if(Math.hypot(x-(YARD.x-21),z-YARD.z)<26+pad)return true;
+ if(Math.hypot(x-(YARD.x-21),z-YARD.z)<26+pad||inTownSquare(x,z,pad))return true;
  if(Math.hypot(x-FORD.x,z-FORD.z)<14+pad||(Math.abs(x)<9+pad&&Math.abs(z-riverZ(0))<16+pad))return true;
  const L=CUSTOM?.landmarks;
  if(L)for(const k of ['gunstore','generalstore','gas1','gas2']){const pt=L[k];if(Array.isArray(pt)&&pt.length>=2&&Math.hypot(x-pt[0],z-pt[1])<18+pad)return true;}
@@ -859,6 +860,11 @@ function customH(x,z){
  for(const m of wetZones){const dm=Math.hypot(x-m[0],z-m[1]);if(dm<m[2]*1.2){const k=1-smooth(dm/(m[2]*1.2));h-=.26*k*k;}}
  const pad=(p,r)=>{if(p)h+=(dry-h)*(1-smooth((Math.hypot(x-p.x,z-p.z)-r)/10));};
  pad(CABIN,22);pad(YARD,18);pad({x:YARD.x-21,z:YARD.z},25);pad(SHACK,12);pad(PARK,Math.min(PARK.r,42));
+ if(!ARENA&&CUSTOM?.id!==7){
+  const dxSq=Math.max(0,(YARD.x-86)-x,x-(YARD.x+14)),dzSq=Math.max(0,Math.abs(z-YARD.z)-36);
+  const dSq=Math.hypot(dxSq,dzSq);
+  if(dSq<14)h+=(dry-h)*(1-smooth(dSq/14));
+ }
  const L=CUSTOM.landmarks;
  for(const k of ['gunstore','generalstore','gas1','gas2']){const pt=L?.[k];if(Array.isArray(pt)&&pt.length>=2)pad({x:pt[0],z:pt[1]},13);}
  const sd=streamD(x,z),dd=deepD(x,z),w=Math.min(sd,dd),inStr=sd<=dd;
@@ -1041,7 +1047,7 @@ if(!ARENA&&CUSTOM&&climbs.length&&!(Array.isArray(CUSTOM.rockCrawls)&&CUSTOM.roc
   else if(Math.hypot(x-PARK.x,z-PARK.z)<PARK.r&&w>=0)c.set(tm==='snow'?0x7d848c:rnd()<.5?0x8a8478:0x7d776b);
   else if(w<0)c.set(atFord(x,z)?0xa8a48c:tm==='canyon'?0x8c7856:tm==='snow'?0x7b9fb4:0x6f7f5a);
   else if(w<2.2)c.set(tm==='snow'?0x98a6b2:tm==='canyon'?0xc99c6b:0xb7a467);
-  else if(Math.hypot(x-YARD.x,z-YARD.z)<16)c.set(tm==='snow'?0x858d94:0x8a8272);
+  else if(Math.hypot(x-YARD.x,z-YARD.z)<16||inTownSquare(x,z,-2))c.set(tm==='snow'?0x858d94:0x968566);
   else if(mudPools.some(m=>Math.hypot(x-m.x,z-m.z)<m.r*1.18))c.set([0x2d1b0c,0x3a2411,0x462d16][rnd()*3|0]);
   else if(mudPools.some(m=>Math.hypot(x-m.x,z-m.z)<m.r*1.42))c.set([0x5a3e22,0x674728,0x4d341b][rnd()*3|0]);
   else if(climbD(x,z)<4.1&&mainD(x,z)>5.0&&!nearBuilding(x,z,1))c.set([0x29180a,0x34200e,0x211308][rnd()*3|0]);
@@ -2770,7 +2776,7 @@ $('bookbtn').innerHTML=fishPic('Rainbow trout',true)+'<span>Fish collection</spa
 $('bookbtn').onclick=()=>{const m=SAVE.match(/\d$/);bookSlot=m?+m[0]:1;bookView();$('book').hidden=false;$('book').scrollTop=0;};
 $('bookclose').onclick=()=>$('book').hidden=true;
 $('booktabs').onclick=e=>{const n=e.target.dataset.slot;if(n){bookSlot=+n;bookView();}};
-const rod=new THREE.Group();person.add(rod);rod.position.set(-.45,1.3,.2);rod.rotation.x=.95;cyl(.03,.06,2.4,5,0x3d2616,0,1.1,0,rod);rod.visible=false;
+const rod=new THREE.Group();person.add(rod);rod.position.set(-.45,1.65,.55);rod.rotation.x=.95;cyl(.03,.06,2.4,5,0x3d2616,0,1.1,0,rod);rod.visible=false;
 const bob=add(new THREE.SphereGeometry(.22,8,6),0xff3b30,0,0,0),fline=add(new THREE.BoxGeometry(.03,.03,1),0xf3efdd,0,0,0);bob.visible=fline.visible=false;
 let cast=null,deckSpot=()=>null; /* set by the boat code */
 function findWater(){for(const off of [0,.4,-.4,.8,-.8,1.3,-1.3,2,-2,2.7,-2.7,3.14])for(let d=2.5;d<=7;d+=1.5){const a=man.a+off,x=man.x+Math.sin(a)*d,z=man.z+Math.cos(a)*d;if(ground(x,z)<WATER-.15)return{x,z,a};}return null;}
@@ -2934,7 +2940,7 @@ function walk(dt){
  const terrainMul=height(man.x,man.z)<WATER||inMud(man.x,man.z)?.5:1;
  let go=(keys.f?1:0)-(keys.b?1:0),fwd=0,str=0,stepRate=6.5;
  if(useStick){
-  /* Progressive analog thumbstick (0.0–1.0 over 42px max radius): 0.12–0.45 Walk (~2.0 m/s), 0.45–0.75 Jog (~3.0 m/s), >0.75 Sprint (~4.4 m/s) */
+  /* Progressive analog thumbstick (0.0–1.0 over 42px max radius): 0.12–0.45 Walk (~2.0 m/s), 0.45–0.75 Jog (~3.0 m/s), >0.75 Sprint (~5.4 m/s / ~12 MPH) */
   const dirY=-stickY/stickMag,dirX=stickX/stickMag;
   let stickSpd;
   if(stickMag<.45){
@@ -2945,20 +2951,20 @@ function walk(dt){
    stickSpd=2.0+(3.0-2.0)*jt;
   }else if(!crouched&&dirY>=-.1){
    const st=Math.min(1,(stickMag-.75)/.25),sSmooth=st*st*(3-2*st);
-   stickSpd=3.0+(4.4-3.0)*sSmooth;
+   stickSpd=3.0+(5.4-3.0)*sSmooth;
   }else{
    stickSpd=3.0;
   }
-  if(keys.run&&!crouched&&dirY>=-.1)stickSpd=4.4;
+  if(keys.run&&!crouched&&dirY>=-.1)stickSpd=5.4;
   if(crouched)stickSpd=Math.min(stickSpd,2.6)*.55;
   const sp=stickSpd*(dirY<-.1?.75:1)*terrainMul;
   fwd=dirY*sp;str=dirX*sp;
   go=Math.max(Math.abs(dirY),Math.abs(dirX));
-  stepRate=Math.max(5.5,Math.min(12.0,5.5+((stickSpd-1.75)/2.65)*6.5));
+  stepRate=Math.max(5.5,Math.min(13.2,5.5+((stickSpd-1.75)/3.65)*7.7));
  }else{
-  const pace=crouched?.55:running||keys.run?(4.4/2.4):1,mud=terrainMul*pace;
+  const pace=crouched?.55:running||keys.run?(5.4/2.4):1,mud=terrainMul*pace;
   fwd=go*(go<0?1.65:2.4)*mud;str=0;
-  stepRate=crouched?5.0:running||keys.run?12.0:7.8;
+  stepRate=crouched?5.0:running||keys.run?13.2:7.8;
  }
  if(_fireTurnT>0)_fireTurnT=Math.max(0,_fireTurnT-dt);
  const armedNow=typeof GUNS!=='undefined'&&typeof hk==='function'&&!!GUNS[hk().sel]&&playing&&!over&&(typeof aimBlocked!=='function'||!aimBlocked());
@@ -3776,7 +3782,7 @@ function checkJobs(dt){
 
 /* clothes and a carried gun on the character */
 const shirt=person.children.flatMap(o=>o.isMesh?[o]:o.children).filter(m=>m.material===mat(0xc0442e)||m.material===mat(0x2f3e55)).map(m=>[m,m.material]);
-const held=new THREE.Group();person.add(held);held.position.set(-.46,1.06,.30);held.rotation.set(.08,0,0);held.scale.setScalar(1.12);
+const held=new THREE.Group();person.add(held);held.position.set(-.46,1.41,.65);held.rotation.set(.08,0,0);held.scale.setScalar(1.12);
 function buildWeaponMesh(id){
  const g=new THREE.Group(),mList=[];
  const mk=(w,h,d,c,x,y,z,isM=false)=>{const o=box(w,h,d,c,x,y,z,g);if(isM){o.userData.origMat=o.material;mList.push(o);}return o;};
@@ -3896,13 +3902,13 @@ let jt=0;const tick2=tick;tick=function(dt){tick2(dt);
  held.visible=onFoot&&!!wantId&&!(wantId==='rod'&&rod.visible);
  if(wantId==='axe'||wantId==='pick'){
   const sw=window._PH_SWING_VAL?.()||0;
-  held.position.set(-.48,1.08+sw*.45,.26);
+  held.position.set(-.48,1.43+sw*.45,.61);
   held.rotation.set(-sw*2.15+.25,0,0);
  }else if(wantId==='knife'){
-  held.position.set(-.46,1.10,.28);
+  held.position.set(-.46,1.45,.63);
   held.rotation.set(_knifeT>.7?Math.sin(_knifeT*18)*.55:.05,0,0);
  }else{
-  held.position.set(-.46,1.06,.30);
+  held.position.set(-.46,1.41,.65);
   held.rotation.set(.08,0,0);
  }
  const aj=activeJob();if(aj&&aj.type==='expedition'&&playing&&aj.rem>0)aj.rem=Math.max(0,aj.rem-dt);
@@ -4606,7 +4612,9 @@ const hash=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.fl
 let lx=1e9,lz=1e9;
 function plant(px,pz){lx=px;lz=pz;let n=0;const f=[0,0],ci=Math.round(px/2),cj=Math.round(pz/2);
  for(let i=ci-20;i<ci+20;i++)for(let j=cj-20;j<cj+20;j++){const h=hash(i,j),x=i*2+hash(j,i)*1.8,z=j*2+h*1.8,y=ground(x,z);
-  if(y<WATER+.25||y>12||trailD(x,z)<3.2||inMud(x,z)||outerD(x,z)<4.5||climbD(x,z)<4.7||Math.hypot(x-CABIN.x,z-CABIN.z)<9)continue;
+  const dlr=window._PH_FRONTIER?.dealer;
+  const onDealerPad=dlr&&Math.abs(x-(dlr.x+Math.sin(dlr.face||0)*3.8))<10.5&&Math.abs(z-(dlr.z+Math.cos(dlr.face||0)*3.8))<10.5;
+  if(y<WATER+.25||y>12||trailD(x,z)<3.2||inMud(x,z)||outerD(x,z)<4.5||climbD(x,z)<4.7||Math.hypot(x-CABIN.x,z-CABIN.z)<9||inTownSquare(x,z,2)||onDealerPad)continue;
   d.position.set(x,y,z);d.rotation.y=h*6;d.scale.setScalar(.6+hash(i+9,j)*.9);d.updateMatrix();grass.setMatrixAt(n++,d.matrix);
   if(h<.09){const k=h<.045?0:1;if(f[k]<150){d.position.x+=.5;d.updateMatrix();flowers[k].setMatrixAt(f[k]++,d.matrix);}}}
  [grass,...flowers].forEach((m,i)=>{m.count=i?f[i-1]:n;m.instanceMatrix.needsUpdate=true;});}
@@ -6073,7 +6081,7 @@ const go_=document.createElement('button');go_.id='charbtn';go_.textContent='Cus
         const wg = buildWeaponMesh(wpnId);
         const fm = finish && window.gunFinish?.(finish);
         if (fm) for (const m of (wg.userData.metal || [])) m.material = fm;
-        wg.position.set(-.46, 1.06, .30); wg.rotation.set(.08, 0, 0); wg.scale.setScalar(1.12);
+        wg.position.set(-.46, 1.41, .65); wg.rotation.set(.08, 0, 0); wg.scale.setScalar(1.12);
         wg.visible = !!msg.onFoot;
         r.mGroup.add(wg); r.wpnG = wg;
       }
@@ -8389,19 +8397,19 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
   clearZone(GUN_STORE.x, GUN_STORE.z, 10.5);
   clearZone(GEN_STORE.x, GEN_STORE.z, 10.5);
   /* clear footprints for decorative frontier town square perimeter buildings & props */
-  clearZone(YARD.x - 16, YARD.z - 25, 8.5);
-  clearZone(YARD.x - 16, YARD.z + 25, 10.0);
-  clearZone(YARD.x - 48, YARD.z - 24, 6.5);
+  clearZone(YARD.x - 16, YARD.z - 26, 8.5);
+  clearZone(YARD.x - 16, YARD.z + 26, 10.0);
+  clearZone(YARD.x - 66, YARD.z - 26, 6.5);
   clearZone(GUN_STORE.x + 6.8, GUN_STORE.z + 5.8, 4.0);
   clearZone(GEN_STORE.x + 6.8, GEN_STORE.z - 5.8, 4.0);
-  const BARBER = { x: YARD.x - 62, z: YARD.z - 18, face: 0 };
-  const BANK = { x: YARD.x - 50, z: YARD.z + 26, face: Math.PI };
+  const BARBER = { x: YARD.x - 52, z: YARD.z - 26, face: 0 };
+  const BANK = { x: YARD.x - 52, z: YARD.z + 26, face: Math.PI };
   const DEALER = (() => {
     const tries = [
-      { x: YARD.x - 70, z: YARD.z + 4, face: Math.PI / 2 },
-      { x: YARD.x - 68, z: YARD.z + 14, face: Math.PI / 2 },
-      { x: YARD.x - 48, z: YARD.z + 2, face: Math.PI / 2 },
-      { x: YARD.x - 66, z: YARD.z - 2, face: Math.PI / 2 }
+      { x: YARD.x - 74, z: YARD.z, face: Math.PI / 2 },
+      { x: YARD.x - 72, z: YARD.z + 2, face: Math.PI / 2 },
+      { x: YARD.x - 76, z: YARD.z - 2, face: Math.PI / 2 },
+      { x: YARD.x - 68, z: YARD.z, face: Math.PI / 2 }
     ];
     for (const c of tries) {
       if (Math.hypot(c.x - GUN_STORE.x, c.z - GUN_STORE.z) >= 18 &&
@@ -8412,12 +8420,12 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     }
     return tries[0];
   })();
-  avoidList.push([DEALER.x, DEALER.z, 18]);
+  avoidList.push([DEALER.x, DEALER.z, 20]);
   clearZone(BARBER.x, BARBER.z, 9.5);
   clearZone(BANK.x, BANK.z, 10.5);
-  clearZone(DEALER.x, DEALER.z, 14.0);
+  clearZone(DEALER.x + Math.sin(DEALER.face) * 4.0, DEALER.z + Math.cos(DEALER.face) * 4.0, 18.0);
 
-  /* Shared central dirt plaza pad inside the U-shaped frontier town square */
+  /* Shared central dirt plaza pad inside the symmetric U-shaped frontier town square */
   const addDirtPad = (x, z, w, d, rot = 0) => {
     const m = new THREE.Mesh(
       new THREE.PlaneGeometry(w, d),
@@ -8430,12 +8438,16 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     scene.add(m);
   };
   {
-    const px = (GUN_STORE.x + GEN_STORE.x + YARD.x) / 3, pz = (GUN_STORE.z + GEN_STORE.z + YARD.z) / 3;
-    const spanX = Math.max(42, Math.max(GUN_STORE.x, GEN_STORE.x, YARD.x) - Math.min(GUN_STORE.x, GEN_STORE.x, YARD.x) + 14);
-    const spanZ = Math.max(46, Math.max(GUN_STORE.z, GEN_STORE.z, YARD.z) - Math.min(GUN_STORE.z, GEN_STORE.z, YARD.z) + 4);
+    const minX = Math.min(DEALER.x - 6, BARBER.x - 10, BANK.x - 10, GUN_STORE.x - 10, GEN_STORE.x - 10);
+    const maxX = YARD.x + 2;
+    const minZ = Math.min(GUN_STORE.z, BARBER.z, YARD.z - 26) - 6;
+    const maxZ = Math.max(GEN_STORE.z, BANK.z, YARD.z + 26) + 6;
+    const px = (minX + maxX) / 2, pz = (minZ + maxZ) / 2;
+    const spanX = Math.max(64, maxX - minX);
+    const spanZ = Math.max(56, maxZ - minZ);
     addDirtPad(px, pz, spanX, spanZ, 0);
     /* Wooden frontier lantern posts tucked cleanly around the outer plaza corners (wide-open turnaround!) */
-    for (const [lx, lz] of [[px - spanX * 0.44, pz - spanZ * 0.36], [px - spanX * 0.44, pz + spanZ * 0.36], [YARD.x - 10, YARD.z - 16], [YARD.x - 10, YARD.z + 16]]) {
+    for (const [lx, lz] of [[YARD.x - 58, YARD.z - 16], [YARD.x - 58, YARD.z + 16], [YARD.x - 8, YARD.z - 16], [YARD.x - 8, YARD.z + 16]]) {
       const lg = new THREE.Group(); lg.position.set(lx, ground(lx, lz), lz); scene.add(lg);
       box(0.22, 3.6, 0.22, BIOME.post, 0, 1.8, 0, lg);
       box(0.85, 0.14, 0.16, BIOME.post, 0.35, 3.45, 0, lg);
@@ -8612,7 +8624,7 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
   /* --- 3b. Decorative Frontier Town Square Buildings & Props --- */
   /* Timber Sheriff's Post (north-east edge of square facing south) */
   {
-    const SX = YARD.x - 16, SZ = YARD.z - 25, sy = ground(SX, SZ), sg = new THREE.Group();
+    const SX = YARD.x - 16, SZ = YARD.z - 26, sy = ground(SX, SZ), sg = new THREE.Group();
     sg.position.set(SX, sy, SZ); scene.add(sg);
     box(7.4, 0.28, 6.8, BIOME.deck, 0, 0.14, 0.8, sg);
     box(6.8, 0.36, 4.8, BIOME.base, 0, 0.18, -0.2, sg);
@@ -8638,7 +8650,7 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
   }
   /* Red Feed & Seed Barn (south-east edge of square facing north) */
   {
-    const BX = YARD.x - 16, BZ = YARD.z + 25, by = ground(BX, BZ), bg = new THREE.Group();
+    const BX = YARD.x - 16, BZ = YARD.z + 26, by = ground(BX, BZ), bg = new THREE.Group();
     bg.position.set(BX, by, BZ); bg.rotation.y = Math.PI; scene.add(bg);
     const BARN = 0x8f2d24, TRIM = 0xefe8d8;
     box(9.6, 0.38, 7.6, BIOME.base, 0, 0.19, 0, bg);
@@ -8671,7 +8683,7 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
   }
   /* Wooden Water Tower (north-west landmark corner of town square) */
   {
-    const WX = YARD.x - 48, WZ = YARD.z - 24, wy = ground(WX, WZ), wg = new THREE.Group();
+    const WX = YARD.x - 66, WZ = YARD.z - 26, wy = ground(WX, WZ), wg = new THREE.Group();
     wg.position.set(WX, wy, WZ); scene.add(wg);
     for (const lx of [-1.75, 1.75]) for (const lz of [-1.75, 1.75]) {
       box(0.62, 0.42, 0.62, 0x7d807e, lx, 0.21, lz, wg);
@@ -8804,11 +8816,11 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     for (const lx of [-2.8, 0, 2.8]) solids.push({ x: BANK.x - lx, z: BANK.z + 0.2, r: 2.0 });
   }
 
-  /* --- 3e. Frontier Motors Dealership & Fleet Lot (open canopy + sales office + showroom turntable) --- */
+  /* --- 3e. Frontier Motors Dealership & Fleet Lot (16m x 12m x 5.5m open canopy + sales office + showroom turntable) --- */
   const DEALER_PAD = {
-    x: DEALER.x + Math.sin(DEALER.face) * 2.8,
-    z: DEALER.z + Math.cos(DEALER.face) * 2.8,
-    y: ground(DEALER.x + Math.sin(DEALER.face) * 2.8, DEALER.z + Math.cos(DEALER.face) * 2.8) + 0.14
+    x: DEALER.x + Math.sin(DEALER.face) * 4.6,
+    z: DEALER.z + Math.cos(DEALER.face) * 4.6,
+    y: ground(DEALER.x + Math.sin(DEALER.face) * 4.6, DEALER.z + Math.cos(DEALER.face) * 4.6) + 0.20
   };
   {
     const g = new THREE.Group();
@@ -8817,45 +8829,52 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     g.rotation.y = DEALER.face;
     scene.add(g);
     const STEEL = 0x26313a, TRIM = 0xdbe4ea, ACCENT = 0x2b8ec2, CONC = 0x6f7579;
-    /* Wide gravel/concrete lot pad */
-    box(13.8, 0.22, 11.4, CONC, 0, 0.06, 2.0, g);
-    /* Painted fleet stall stripes */
-    for (const sx of [-4.6, -2.0, 2.0, 4.6]) box(0.14, 0.03, 4.6, 0xf2d159, sx, 0.18, 3.3, g);
-    /* Raised circular showroom turntable pad right beneath the canopy */
-    const turnPad = cyl(3.4, 3.55, 0.14, 24, 0x3b444b, 0, 0.14, 2.8, g);
+    /* Wide flat concrete lot pad */
+    box(16.8, 0.20, 16.4, CONC, 0, 0.04, 3.8, g);
+    /* Painted fleet stall stripes placed outside the turntable */
+    for (const sx of [-6.8, -4.4, 4.4, 6.8]) box(0.14, 0.03, 5.2, 0xf2d159, sx, 0.15, 7.6, g);
+    /* Raised circular showroom turntable pad centered cleanly inside the wide canopy */
+    const turnPad = cyl(3.85, 4.0, 0.14, 28, 0x3b444b, 0, 0.13, 4.6, g);
     turnPad.receiveShadow = true;
-    cyl(3.48, 3.48, 0.04, 24, 0x38bdf8, 0, 0.21, 2.8, g);
+    cyl(3.94, 3.94, 0.04, 28, 0x38bdf8, 0, 0.20, 4.6, g);
     /* Back glass-front sales office */
-    box(11.6, 3.9, 4.0, 0x3d4852, 0, 2.1, -2.0, g);
-    box(11.75, 0.55, 4.12, ACCENT, 0, 3.85, -2.0, g);
-    box(1.35, 2.35, 0.18, 0x252c31, 0, 1.35, 0.04, g);
-    for (const wx of [-3.3, 3.3]) {
-      box(3.8, 2.1, 0.18, TRIM, wx, 1.65, 0.02, g);
-      box(3.45, 1.78, 0.22, 0xffe8b5, wx, 1.65, 0.04, g);
+    box(15.2, 4.8, 3.8, 0x3d4852, 0, 2.54, -2.2, g);
+    box(15.35, 0.62, 3.96, ACCENT, 0, 4.78, -2.2, g);
+    box(1.5, 2.55, 0.18, 0x252c31, 0, 1.42, -0.26, g);
+    for (const wx of [-4.4, 4.4]) {
+      box(4.8, 2.4, 0.18, TRIM, wx, 1.8, -0.28, g);
+      box(4.42, 2.04, 0.22, 0xffe8b5, wx, 1.8, -0.26, g);
     }
-    /* Open-front steel canopy so the showroom camera never clips */
-    for (const px of [-5.8, -2.0, 2.0, 5.8]) box(0.28, 4.25, 0.28, STEEL, px, 2.28, 6.4, g);
-    for (const px of [-5.8, 5.8]) box(0.24, 4.25, 0.24, STEEL, px, 2.28, 0.3, g);
-    box(12.6, 0.34, 7.6, STEEL, 0, 4.5, 3.0, g);
-    box(12.8, 0.28, 0.28, ACCENT, 0, 4.58, 6.72, g);
-    if (BIOME.snowCap) box(12.7, 0.22, 10.6, 0xedf4fa, 0, 4.78, 1.4, g);
-    /* Crisp Dealership Roof Sign */
-    const dSign = new THREE.Mesh(new THREE.BoxGeometry(7.2, 1.32, 0.26), mkSignTex('FRONTIER MOTORS', '#13222e', '#38bdf8', 'DEALERSHIP & FLEET LOT'));
-    dSign.position.set(0, 5.38, 6.66); g.add(dSign);
-    /* Canopy pennant banner line */
+    /* Wide & tall open-front steel canopy (16m wide x 12m deep x 5.5m clear height) with corner posts strictly outside turntable */
+    for (const px of [-7.6, 7.6]) {
+      box(0.34, 5.5, 0.34, STEEL, px, 2.89, 11.3, g);
+      box(0.30, 5.5, 0.30, STEEL, px, 2.89, -0.1, g);
+    }
+    box(16.2, 0.38, 12.2, STEEL, 0, 5.72, 5.6, g);
+    box(16.4, 0.34, 0.32, ACCENT, 0, 5.82, 11.68, g);
+    if (BIOME.snowCap) box(16.3, 0.24, 15.8, 0xedf4fa, 0, 6.02, 3.8, g);
+    /* Crisp Dealership Roof Sign above the tall front beam */
+    const dSign = new THREE.Mesh(new THREE.BoxGeometry(8.6, 1.48, 0.28), mkSignTex('FRONTIER MOTORS', '#13222e', '#38bdf8', 'DEALERSHIP & FLEET LOT'));
+    dSign.position.set(0, 6.62, 11.62); g.add(dSign);
+    /* High canopy pennant banner line */
     const pCols = [0x38bdf8, 0xf2c14e, 0xf3efdd, 0xe85d5d];
-    for (let i = 0; i < 11; i++) {
-      const px = -5.0 + i * 1.0;
+    for (let i = 0; i < 15; i++) {
+      const px = -7.0 + i * 1.0;
       const flag = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.48, 3), mat(pCols[i % pCols.length]));
-      flag.rotation.x = Math.PI; flag.position.set(px, 4.18, 6.52); g.add(flag);
+      flag.rotation.x = Math.PI; flag.position.set(px, 5.26, 11.42); g.add(flag);
     }
     /* Warm overhead canopy lights */
-    for (const lx of [-3.6, 0, 3.6]) addLantern(g, lx, 4.12, 3.1, 0xfff0c8, false);
-    /* Only add collision along the back office wall so players can drive onto the open display lot */
-    for (const lx of [-4.2, -1.4, 1.4, 4.2]) {
-      const sx = DEALER.x + Math.cos(DEALER.face) * lx - Math.sin(DEALER.face) * 2.1;
-      const sz = DEALER.z - Math.sin(DEALER.face) * lx - Math.cos(DEALER.face) * 2.1;
+    for (const lx of [-4.6, 0, 4.6]) addLantern(g, lx, 5.22, 4.6, 0xfff0c8, false);
+    /* Only add collision along the back office wall and outer corner posts so large trucks drive cleanly inside */
+    for (const lx of [-6.0, -3.0, 0, 3.0, 6.0]) {
+      const sx = DEALER.x + Math.cos(DEALER.face) * lx - Math.sin(DEALER.face) * 2.2;
+      const sz = DEALER.z - Math.sin(DEALER.face) * lx - Math.cos(DEALER.face) * 2.2;
       solids.push({ x: sx, z: sz, r: 2.0 });
+    }
+    for (const lx of [-7.6, 7.6]) {
+      const sx = DEALER.x + Math.cos(DEALER.face) * lx + Math.sin(DEALER.face) * 11.3;
+      const sz = DEALER.z - Math.sin(DEALER.face) * lx + Math.cos(DEALER.face) * 11.3;
+      solids.push({ x: sx, z: sz, r: 0.45 });
     }
   }
 
@@ -9236,7 +9255,7 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
   const atBank = () => onFoot && inLocalBox(BANK, man.x, man.z, 5.0, -2.5, 5.8);
   const atDealer = () => {
     const p = onFoot ? man : car;
-    return inLocalBox(DEALER, p.x, p.z, 8.2, -1.5, 9.2);
+    return inLocalBox(DEALER, p.x, p.z, 9.0, -1.0, 12.2);
   };
   const curGameDay = () => Math.floor((Date.now() / 1000 / 720 * 24 + (typeof hourShift === 'number' ? hourShift : 0)) / 24);
   const genBtn = document.createElement('button'); genBtn.textContent = 'General Store'; genBtn.hidden = true;
@@ -9353,20 +9372,32 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     if (dealerOpen) {
       const w = innerWidth, h = innerHeight, bar = $('top').getBoundingClientRect(), top = Math.max(0, bar.bottom);
       const trailerObj = scene.getObjectByName('trailer');
-      const savedP = truck.position.clone(), savedR = truck.rotation.y, savedV = truck.visible, savedPV = person.visible, savedRV = trailerObj ? trailerObj.visible : false;
+      const savedP = truck.position.clone(), savedQ = truck.quaternion.clone(), savedBY = body.position.y, savedBR = body.rotation.clone();
+      const savedWY = wheels.map(wh => wh.w.position.y);
+      const savedV = truck.visible, savedPV = person.visible, savedRV = trailerObj ? trailerObj.visible : false, savedFov = c.fov;
       try {
         truck.position.set(DEALER_PAD.x, DEALER_PAD.y, DEALER_PAD.z);
-        truck.rotation.y = DEALER.face + dealerSpin;
+        truck.rotation.set(0, DEALER.face + dealerSpin, 0);
+        body.position.y = lift; body.rotation.set(0, 0, 0);
+        wheels.forEach(wh => { wh.w.position.y = 0.68 * wh.w.scale.x; });
+        if (typeof updateSuspRig === 'function') updateSuspRig();
         truck.visible = true; person.visible = false; if (trailerObj) trailerObj.visible = false;
-        const dist = Math.max(9.2, Math.min(13.5, h > w ? 11.8 : 9.8));
+        const aspect = w / Math.max(1, h);
+        const dist = aspect < 1 ? 6.9 : 6.7;
         const fx = Math.sin(DEALER.face), fz = Math.cos(DEALER.face);
         const cx = DEALER_PAD.x + fx * dist, cz = DEALER_PAD.z + fz * dist;
-        c.position.set(cx, DEALER_PAD.y + 2.65, cz);
-        c.lookAt(DEALER_PAD.x, DEALER_PAD.y + 1.35, DEALER_PAD.z);
+        if (aspect < 1.25) { c.fov = Math.min(82, savedFov + (1.25 - aspect) * 34); c.updateProjectionMatrix(); }
+        c.position.set(cx, DEALER_PAD.y + 2.45, cz);
+        c.lookAt(DEALER_PAD.x, DEALER_PAD.y + 1.4, DEALER_PAD.z);
         c.setViewOffset(w, h, 0, (dealerUI.offsetHeight + 12 - top) / 2, w, h);
         drawDealer(s, c);
       } finally {
-        truck.position.copy(savedP); truck.rotation.y = savedR; truck.visible = savedV; person.visible = savedPV; if (trailerObj) trailerObj.visible = savedRV;
+        truck.position.copy(savedP); truck.quaternion.copy(savedQ);
+        body.position.y = savedBY; body.rotation.copy(savedBR);
+        wheels.forEach((wh, i) => { wh.w.position.y = savedWY[i]; });
+        if (typeof updateSuspRig === 'function') updateSuspRig();
+        truck.visible = savedV; person.visible = savedPV; if (trailerObj) trailerObj.visible = savedRV;
+        if (c.fov !== savedFov) { c.fov = savedFov; c.updateProjectionMatrix(); }
         if (c.view && c.view.enabled) c.clearViewOffset();
       }
       return;
