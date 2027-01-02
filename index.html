@@ -109,6 +109,7 @@ em{color:var(--accent);font-style:normal;font-weight:600}
 #shopModal header button,#sheet header button,#gunshop header button,#cabinModal header button{min-height:44px;min-width:80px;border-radius:10px;font-weight:700}
 #menu,#bag,#book,#hbook,#start,#pane,#shopModal,#gunshop,#charpane,#campui,#petpanel,#mppane,#pause,#buildbar,#devpane,#shopui,#cabinModal,#dealerui{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #menu *,#bag *,#book *,#hbook *,#start *,#pane *,#shopModal *,#gunshop *,#charpane *,#campui *,#petpanel *,#mppane *,#pause *,#buildbar *,#devpane *,#cabinModal *,#dealerui *{touch-action:pan-y}
+#dealerui .dchips,#dealerui .dchips *{touch-action:pan-x!important}
 #charpane canvas,#charpane canvas *,#mapstage,#mapstage *{touch-action:none!important}
 #cabinModal{position:fixed;inset:0;z-index:8;background:rgba(6,12,8,.78);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px))}
 #cabinModal[hidden]{display:none}
@@ -125,11 +126,6 @@ em{color:var(--accent);font-style:normal;font-weight:600}
 #cabinModal button.is-buy{background:#2f789e;color:#f3fbff}
 #cabinModal button.is-sell{background:#c98d28;color:#1b1408}
 #cabinModal button.is-alt{background:#4a3b18;color:#ffe4a8;font-size:12px;min-height:38px;padding:6px 10px}
-.slot-card{display:flex;align-items:center;gap:10px;text-align:left;width:100%}
-.slot-thumb{flex:0 0 96px;width:96px;height:56px;border-radius:8px;background:radial-gradient(ellipse at 50% 65%,rgba(58,92,68,.85),rgba(16,30,22,.96));border:1px solid rgba(243,239,221,.22);overflow:hidden;display:grid;place-items:center}
-.slot-thumb img{width:100%;height:100%;object-fit:contain;display:block}
-.slot-thumb span{font-size:11px;opacity:.65;text-align:center;line-height:1.15;padding:2px}
-.slot-meta{flex:1;min-width:0}
 #view{touch-action:none}
 #bagbtn{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(250px + env(safe-area-inset-bottom,0px))}
 #fish{touch-action:none}
@@ -2494,18 +2490,18 @@ const paint=body.children.filter(m=>m.material===mat(0x9c4a32));
 const extra=new THREE.Group();body.add(extra);
 const cargo=[];for(let i=0;i<8;i++){const m=box(.85,.55,.65,[0x9a6a3c,0xb4b8b0,0xa5612f][i%3],(i%2?.5:-.5),1.4+(i>=6?.55:0),-1.05-(i%6>>1)*.5,body);m.visible=false;cargo.push(m);}
 let lift=0;
-const stock=body.children.filter(m=>m.isMesh&&!cargo.includes(m)&&m.position.y>1&&m.position.z<.95);
+const stock=body.children.filter(m=>m.isMesh&&!cargo.includes(m));
 const shape=new THREE.Group();body.add(shape);
 function mods(c){
  const rare=RARE[G.fit.rare]&&G.fit.rare,D=0x2a2c2b;junk(shape);shape.clear();for(const m of stock)m.visible=!rare;
  const scL=(window._PH_SCOOPS=[]),regS=m=>{m.name='scoop';m.userData.isScoop=true;scL.push(m);return m;};
  if(rare)rareShell(rare,G.custom?.[G.truck]?.paint?c:RARE[rare][1],shape);
  if(rare&&fitted('rooftent')&&!has('rack'))for(const z of [-.6,.4])box(2.1,.16,.14,D,0,2.77,z,shape); /* tent feet */
- if(fitted('bullbar')){for(const x of [-.9,0,.9])box(.14,.9,.14,D,x,1.3,2.75,shape);box(2.4,.14,.14,D,0,1.75,2.75,shape);}
- if(fitted('winchbar')){box(2.9,.55,.45,D,0,1,2.7,shape);for(const x of [-1,1])box(.2,.35,.2,0xff8a2a,x,1,3,shape);}
- if(fitted('snorkel')){box(.22,1.7,.22,D,1.35,2,.95,shape);box(.3,.25,.45,D,1.35,2.9,1.05,shape);}
- if(fitted('tuned')){regS(box(.74,.1,.82,D,0,1.795,1.62,shape));regS(box(.6,.055,.06,0x111314,0,1.795,2.02,shape));}
- if(fitted('v8')){regS(box(.9,.11,.94,D,0,1.805,1.6,shape));regS(box(.78,.05,.06,0x9a9c96,0,1.805,2.06,shape));for(const x of [-.26,.26])regS(box(.12,.03,.74,0x9a9c96,x,1.84,1.58,shape));for(const x of [-.75,.75])cyl(.13,.13,1.8,6,0x9a9c96,x*1.8,2,-.9,shape);}
+ if(!rare&&fitted('bullbar')){for(const x of [-.9,0,.9])box(.14,.9,.14,D,x,1.3,2.75,shape);box(2.4,.14,.14,D,0,1.75,2.75,shape);}
+ if(!rare&&fitted('winchbar')){box(2.9,.55,.45,D,0,1,2.7,shape);for(const x of [-1,1])box(.2,.35,.2,0xff8a2a,x,1,3,shape);}
+ if(!rare&&fitted('snorkel')){box(.22,1.7,.22,D,1.35,2,.95,shape);box(.3,.25,.45,D,1.35,2.9,1.05,shape);}
+ if(!rare&&fitted('tuned')){regS(box(.74,.1,.82,D,0,1.795,1.62,shape));regS(box(.6,.055,.06,0x111314,0,1.795,2.02,shape));}
+ if(!rare&&fitted('v8')){regS(box(.9,.11,.94,D,0,1.805,1.6,shape));regS(box(.78,.05,.06,0x9a9c96,0,1.805,2.06,shape));for(const x of [-.26,.26])regS(box(.12,.03,.74,0x9a9c96,x,1.84,1.58,shape));for(const x of [-.75,.75])cyl(.13,.13,1.8,6,0x9a9c96,x*1.8,2,-.9,shape);}
 }
 const site=new THREE.Group();scene.add(site);
 function dress(){
@@ -2531,11 +2527,88 @@ function dress(){
  if(has('bench')){const g=MAP4?at(-7,8):at(3,-10);box(2.6,.2,1.1,0x9a7042,0,1.1,0,g);for(const x of [-1.1,1.1])box(.2,1.1,.9,0x5c3f26,x,.55,0,g);box(.5,.3,.3,0x777a76,.6,1.35,0,g);}
  if(has('shed')){const g=at(-14,3);box(3.6,2.6,3,0x8c5b33,0,1.3,0,g);box(4,.3,3.4,0x5a3830,0,2.75,0,g);}
  if(has('kitchen')){const g=MAP4?at(11,10):at(9,-5);for(const x of [-.7,.7])box(.15,1.8,.15,0x5c3f26,x-3,.9,0,g);box(1.6,.12,.12,0x2a2c2b,-3,1.7,0,g);box(.5,.45,.5,0x2a2c2b,-3,1.25,0,g);}
- const spare=['pickup','t4x4','hauler'].filter(t=>t!==G.truck&&(t==='pickup'||has(t)));
- ['slot1','slot2'].forEach((id,i)=>{if(!has(id))return;const g=MAP4?at(i?-14:-16,i?17:9):at(-16,-4-i*7); /* Frostbite: the road runs south of the cabin */roofed(g,4,5.5,0x6b4a30);
-  const t=spare[i];if(t){const col={pickup:0x9c4a32,t4x4:0x5f7a3c,hauler:0x3f5f8a}[t];box(2.2,.8,4,col,0,1,0,g);box(2,.8,1.4,0x8fc3cc,0,1.8,.2,g);for(const x of [-1.2,1.2])for(const z of [-1.3,1.3]){const wt=cyl(.55,.55,.4,8,0x2a2c2b,x,.55,z,g);wt.rotation.z=Math.PI/2;wt.userData.isRubber=true;}}});
+ const bayCoords=i=>MAP4?{dx:i?-14:-16,dz:i?17:9}:{dx:-16,dz:-4-i*7};
+ window._PH_BAY_COORDS=bayCoords;
+ const ownedFleetList=()=>{
+  const list=[{id:'pickup',rare:false,name:'Old pickup'}];
+  if(has('t4x4'))list.push({id:'t4x4',rare:false,name:'Trail 4x4'});
+  if(has('hauler'))list.push({id:'hauler',rare:false,name:'Heavy hauler'});
+  for(const rid of (G.rare||[]))if(RARE[rid])list.push({id:rid,rare:true,name:RARE[rid][0]});
+  return list;
+ };
+ const isValidBayEntry=e=>{
+  if(!e||!e.id)return false;
+  if(e.rare)return !!RARE[e.id]&&(G.rare||[]).includes(e.id);
+  return e.id==='pickup'||has(e.id);
+ };
+ const legacySpare=()=>{const s=['pickup','t4x4','hauler'].filter(t=>t!==G.truck&&(t==='pickup'||has(t)));return s;};
+ const resolveBay=slotId=>{
+  const idx=slotId==='slot2'?1:0;
+  if(G.baySlots&&Object.prototype.hasOwnProperty.call(G.baySlots,slotId)){
+   const e=G.baySlots[slotId];
+   if(e===null)return null;
+   if(isValidBayEntry(e))return {id:e.id,rare:!!e.rare};
+   return null;
+  }
+  const sp=legacySpare()[idx];
+  return sp?{id:sp,rare:false}:null;
+ };
+ window._PH_BAY_API={ownedFleetList,resolveBay,bayCoords};
+ ['slot1','slot2'].forEach((id,i)=>{if(!has(id))return;const bc=bayCoords(i),g=at(bc.dx,bc.dz); /* Frostbite: the road runs south of the cabin */
+  box(4.8,.12,6.4,0x555b5e,0,.06,0,g);
+  for(const sx of [-2.3,2.3])for(const sz of [-3.0,3.0])box(.24,3.1,.24,0x5c3f26,sx,1.55,sz,g);
+  box(5.3,.28,6.9,0x6b4a30,0,3.22,0,g);
+  box(.75,.12,6.4,0x7d8285,0,3.38,0,g).visible=false;
+ });
  if(has('guns')){const g=at(5,8);box(3,2.4,2.4,0x55603f,0,1.2,0,g);box(3.4,.3,2.8,0x33382a,0,2.55,0,g);box(1,1.7,.12,0x2a2c2b,0,.85,-1.25,g);}
+ if(window._PH_BAY_SYNC_QUEUE)window._PH_BAY_SYNC_QUEUE();
 }
+const bayModelsG=new THREE.Group();bayModelsG.name='cabinBays';scene.add(bayModelsG);
+const bayCache={slot1:{key:'',grp:null},slot2:{key:'',grp:null}};
+let _baySyncing=false,_bayQueued=false;
+function clearBaySlot(id){
+ const c=bayCache[id];if(!c)return;
+ if(c.grp){bayModelsG.remove(c.grp);try{junk(c.grp);}catch(_){}}
+ c.grp=null;c.key='';
+}
+function syncBayModels(){
+ if(_baySyncing||!window._PH_BAYS_READY||typeof copyTruck!=='function')return;
+ _baySyncing=true;
+ try{
+  ['slot1','slot2'].forEach((id,i)=>{
+   if(!has(id)){clearBaySlot(id);return;}
+   const entry=window._PH_BAY_API?.resolveBay?.(id)||null;
+   if(!entry){clearBaySlot(id);return;}
+   const trKey=entry.rare?'pickup':entry.id;
+   const cust=G.custom?.[trKey]||{};
+   const bc=window._PH_BAY_COORDS(i),wx=CABIN.x+bc.dx,wz=CABIN.z+bc.dz,wy=ground(wx,wz);
+   const key=JSON.stringify([wx,wz,wy,entry.id,entry.rare?1:0,cust,(G.own||[]).filter(x=>x==='mudtyres'||x==='bigtyres'||x==='rack'||x==='flatbed'||x==='winch'),G.look?.paint||'',G.gear||{},!!window._PH_ULTRA]);
+   if(bayCache[id].key===key&&bayCache[id].grp)return;
+   clearBaySlot(id);
+   const savedBR=body.rotation.clone(),savedBY=body.position.y,savedWY=wheels.map(w=>[w.w.position.y,w.w.rotation.y]);
+   let res=null;
+   try{
+    body.rotation.set(0,0,0);body.position.y=lift;for(const w of wheels){w.w.position.y=w.restY||(.68*w.w.scale.x);w.w.rotation.y=0;}
+    const fitObj={...(G.fit||{})};
+    if(entry.rare)fitObj.rare=entry.id;else delete fitObj.rare;
+    delete fitObj.trailer;
+    res=copyTruck({truck:trKey,fit:fitObj,custom:{[trKey]:cust},own:[...(G.own||[])],look:G.look||{},load:{wood:0,stone:0,scrap:0,engine:0},gear:G.gear||{},out:0,tent:false});
+   }finally{body.rotation.copy(savedBR);body.position.y=savedBY;wheels.forEach((w,wi)=>{w.w.position.y=savedWY[wi][0];w.w.rotation.y=savedWY[wi][1];});}
+   if(res&&res.body){
+    const g=res.body;
+    g.position.set(wx,wy+0.12,wz);
+    g.rotation.set(0,MAP4?0:Math.PI/2,0);
+    g.visible=true;
+    g.traverse(o=>{if(o.name==='trailer')o.visible=false;if(o.isMesh)o.receiveShadow=true;});
+    bayModelsG.add(g);
+    bayCache[id].grp=g;bayCache[id].key=key;
+   }
+  });
+ }catch(e){console.warn('bay sync',e);}
+ finally{_baySyncing=false;}
+}
+window._PH_SYNC_BAYS=syncBayModels;
+window._PH_BAY_SYNC_QUEUE=()=>{if(_baySyncing||_bayQueued)return;_bayQueued=true;requestAnimationFrame(()=>{_bayQueued=false;syncBayModels();});};
 /* is the player (not just the truck) near a building */
 function close(b,r){return Math.hypot(me().x-b.x,me().z-b.z)<r;}
 const home=()=>Math.hypot(car.x-CABIN.x,car.z-CABIN.z)<22;
@@ -2833,63 +2906,15 @@ const getLastSlot=()=>{try{const v=+(localStorage.getItem(LAST_SLOT_KEY)||1);ret
 let selSlot=getLastSlot();
 const setLastSlot=n=>{selSlot=n>=1&&n<=3?n:1;try{localStorage.setItem(LAST_SLOT_KEY,String(selSlot));}catch(e){}};
 const syncPlayBtn=()=>{const b=$('playnow');if(b){b.textContent=`Play (Slot ${selSlot})`;b.setAttribute('aria-label',`Play save slot ${selSlot}`);}};
-const slotShotCache=new Map();
-let slotRenderer=null,slotCam=null,slotScene=null,slotBusy=false;
 function slotTruckName(d){
  if(!d)return '';
  const r=d.fit?.rare&&RARE[d.fit.rare];
  if(r)return r[0];
  return {pickup:'Old pickup',t4x4:'Trail 4x4',hauler:'Heavy hauler'}[d.truck]||'Old pickup';
 }
-function slotTruckKey(d){
- const tr=d?.truck||'pickup';
- return JSON.stringify([tr,d?.fit||{},d?.custom?.[tr]||{},(d?.own||[]).filter(x=>x==='mudtyres'||x==='bigtyres'||x==='rack'||x==='flatbed'||x==='winch'),d?.look?.paint||'',d?.gear||{},!!window._PH_ULTRA]);
-}
-function slotTruckShot(d){
- if(!d||!window._PH_SLOT_SHOTS_READY||typeof copyTruck!=='function')return null;
- const ck=slotTruckKey(d);
- if(slotShotCache.has(ck))return slotShotCache.get(ck);
- if(slotBusy)return null;
- slotBusy=true;
- let grp=null;
- try{
-  if(!slotRenderer){
-   const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
-   r.setPixelRatio(1);r.setSize(240,140,false);r.setClearColor(0x000000,0);
-   const sc=new THREE.Scene();
-   sc.add(new THREE.HemisphereLight(0xf6f8ff,0x3c4d3a,1.25));
-   const sun=new THREE.DirectionalLight(0xfff4dd,1.1);sun.position.set(5,7,6);sc.add(sun);
-   const rim=new THREE.DirectionalLight(0x9bc8ff,.45);rim.position.set(-5,4,-4);sc.add(rim);
-   slotRenderer=r;slotScene=sc;slotCam=new THREE.PerspectiveCamera(30,240/140,.1,80);
-  }
-  if(slotRenderer.getContext().isContextLost()){slotRenderer=null;return null;}
-  const savedBR=body.rotation.clone(),savedBY=body.position.y,savedWY=wheels.map(w=>[w.w.position.y,w.w.rotation.y]);
-  let res;
-  try{
-   body.rotation.set(0,0,0);body.position.y=lift;for(const w of wheels){w.w.position.y=w.restY||(.68*w.w.scale.x);w.w.rotation.y=0;}
-   res=copyTruck({truck:d.truck||'pickup',fit:d.fit||{},custom:{[d.truck||'pickup']:d.custom?.[d.truck||'pickup']||{}},own:[...(d.own||[])],look:d.look||{},load:d.load||{},gear:d.gear||{},out:0,tent:false});
-  }finally{body.rotation.copy(savedBR);body.position.y=savedBY;wheels.forEach((w,i)=>{w.w.position.y=savedWY[i][0];w.w.rotation.y=savedWY[i][1];});}
-  grp=res.body;
-  grp.position.set(0,0,0);grp.rotation.set(0,0,0);grp.visible=true;
-  grp.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
-  slotScene.add(grp);grp.updateMatrixWorld(true);
-  const bb=new THREE.Box3().setFromObject(grp);
-  const ctr=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
-  const rad=Math.max(sz.x,sz.y,sz.z)*0.55;
-  const dist=Math.max(5.2,rad/Math.tan((slotCam.fov*Math.PI/180)*0.5)*1.48);
-  slotCam.position.set(ctr.x+dist*0.76,ctr.y+dist*0.34,ctr.z+dist*0.64);
-  slotCam.lookAt(ctr.x,ctr.y-0.05,ctr.z);
-  slotRenderer.render(slotScene,slotCam);
-  const url=slotRenderer.domElement.toDataURL('image/png');
-  slotShotCache.set(ck,url);
-  return url;
- }catch(e){console.warn('slot shot',e);return null;}
- finally{if(grp){slotScene?.remove(grp);try{junk(grp);}catch(_){}}slotBusy=false;}
-}
-function slots(){$('slots').innerHTML=[1,2,3].map(n=>{const d=read(n),on=n===selSlot,img=d?slotTruckShot(d):null;
- const thumb=d?`<span class="slot-thumb">${img?`<img src="${img}" alt="${slotTruckName(d)}">`:`<span>${slotTruckName(d)}</span>`}</span>`:'';
+function slots(){$('slots').innerHTML=[1,2,3].map(n=>{const d=read(n),on=n===selSlot;
  const body=d?`<b>${on?'✓ ':''}Slot ${n} · ${slotTruckName(d)}</b><br>$${(d.cash??650).toLocaleString()} · ${d.own.length} upgrades`:`<b>${on?'✓ ':''}Slot ${n}</b><br>Empty: start new game`;
- return `<div class="slot" style="margin-bottom:8px"><button data-pick="${n}" class="${on?'on':''}" aria-pressed="${on}"><span class="slot-card">${thumb}<span class="slot-meta">${body}</span></span></button>${d?`<button data-del="${n}">${sure2===n?'Confirm?':'Delete'}</button>`:''}</div>`;}).join('');syncPlayBtn();}
+ return `<div class="slot" style="margin-bottom:8px"><button data-pick="${n}" class="${on?'on':''}" aria-pressed="${on}">${body}</button>${d?`<button data-del="${n}">${sure2===n?'Confirm?':'Delete'}</button>`:''}</div>`;}).join('');syncPlayBtn();}
 function openStart(){selSlot=getLastSlot();keepPos();playing=false;peek=false;sure2=0;setMap(false);document.body.classList.remove('peek');$('menu').hidden=true;$('bag').hidden=true;$('start').hidden=false;const db=$('devbtn'),dp=$('devpane'),ds=$('devsecret'),pd=$('pausedevbtn');if(db)db.hidden=false;if(dp)dp.hidden=true;if(ds)ds.hidden=false;if(pd)pd.hidden=true;stickX=stickY=0;for(const k in keys)keys[k]=false;window._PH_SYNC_ULTRA_UI?.();slots();}
 let charFor=()=>({skin:1}),charModel=null;
 function loadSlot(n){setLastSlot(n);SAVE=key(n);leaveRides();
@@ -5192,7 +5217,7 @@ function extras(c){
  const carry=(make,scale)=>{for(const z of [-.8,.45])D(2.1,.08,.12,gear('rack',K),0,y+.04,z);const g=new THREE.Group();g.position.set(0,y+.08,-.25);g.scale.setScalar(scale);detail.add(g);make(g);};
  if(roof===3&&launched!==3)carry(boatModel,.66);
  if(roof===2&&launched!==2)carry(canoeModel,.95);
- for(const s of [-1,1]){const x=s*1.285;
+ if(!rare)for(const s of [-1,1]){const x=s*1.285;
   if(c.art===1)for(let i=0;i<4;i++){const f=D(.02,.11,1-i*.17,i%2?0xf2bf1d:0xff5a14,x,1.12+i*.14,1.9-i*.13);f.rotation.x=.1;}
   if(c.art===2)for(let i=0;i<14;i++)D(.02,.08+(i%3)*.07,.1+(i%4)*.06,0x4c331d,x,1+(i*7%5)*.1,-2.2+i*.33);
   if(c.art===3){D(.02,.55,.7,0xf3efdd,x,1.35,.1);for(const z of [-.08,.28])D(.03,.4,.09,K,x,1.35,z);D(.03,.09,.3,K,x,1.5,.2);}}
@@ -9675,7 +9700,7 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
   gasBtn.onclick = () => { activeGas = nearGas(); if (!activeGas) return; activeShop = 'gas'; modal.hidden = false; renderShop(); };
   /* --- Frontier Motors Showroom & Fleet Dealership UI + Turntable Camera --- */
   const dealerCss = document.createElement('style');
-  dealerCss.textContent = `#dealerui{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:460px;margin:auto;z-index:5;background:rgba(13,24,31,.95);border:1.5px solid #38bdf866;color:#f3efdd;border-radius:14px;padding:11px;display:grid;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.5)}#dealerui[hidden]{display:none}#dealerui header{display:flex;justify-content:space-between;align-items:center}#dealerui h2{margin:0;font-size:18px;color:#7dd3fc}#dealerui .dtabs,#dealerui .dchips,#dealerui .dacts{display:flex;gap:6px;flex-wrap:wrap}#dealerui .dchips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}#dealerui button{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#1b303c;color:#f3efdd;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap;touch-action:manipulation}#dealerui button.on{background:#38bdf8;color:#08202c;border-color:#7dd3fc}#dealerui button.eq{background:#ffd24a;color:#1b1408;border-color:#ffe48a;opacity:1}#dealerui button:disabled{opacity:.48;cursor:default}#dealerui p{margin:0;font-size:12.5px;opacity:.9}`;
+  dealerCss.textContent = `#dealerui{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:460px;margin:auto;z-index:5;background:rgba(13,24,31,.95);border:1.5px solid #38bdf866;color:#f3efdd;border-radius:14px;padding:11px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.5)}#dealerui[hidden]{display:none}#dealerui header{display:flex;justify-content:space-between;align-items:center}#dealerui h2{margin:0;font-size:18px;color:#7dd3fc}#dealerui .dtabs,#dealerui .dchips,#dealerui .dacts{display:flex;gap:6px;flex-wrap:wrap}#dealerui .dchips{flex-wrap:nowrap;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x!important;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#38bdf866 transparent;padding:2px 2px 6px}#dealerui .dchips button{flex:0 0 auto;touch-action:pan-x!important}#dealerui button{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#1b303c;color:#f3efdd;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap;touch-action:manipulation}#dealerui button.on{background:#38bdf8;color:#08202c;border-color:#7dd3fc}#dealerui button.eq{background:#ffd24a;color:#1b1408;border-color:#ffe48a;opacity:1}#dealerui button:disabled{opacity:.48;cursor:default}#dealerui p{margin:0;font-size:12.5px;opacity:.9}`;
   document.head.appendChild(dealerCss);
   const dealerUI = document.createElement('div'); dealerUI.id = 'dealerui'; dealerUI.hidden = true; document.body.appendChild(dealerUI);
   const STD_FLEET = [['pickup','Old pickup','Dependable work truck & cargo hauler'],['t4x4','Trail 4x4','Lifted agile trail & mud runner'],['hauler','Heavy hauler','6×6 heavy cargo & towing powerhouse']];
@@ -9771,7 +9796,11 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
       renderDealer();
     }
   };
-  addEventListener('pointerdown', e => { if (dealerOpen && !dealerUI.contains(e.target)) dealerDrag = e.clientX; });
+  addEventListener('pointerdown', e => {
+    if (!dealerOpen || dealerUI.contains(e.target)) return;
+    const r = dealerUI.getBoundingClientRect();
+    if (e.clientY < r.top) dealerDrag = e.clientX;
+  });
   addEventListener('pointerup', () => { dealerDrag = null; });
   addEventListener('pointermove', e => { if (dealerOpen && dealerDrag !== null) { dealerSpin += (e.clientX - dealerDrag) * 0.012; dealerDrag = e.clientX; } });
   const driveDealer = drive; drive = function(dt) { if (!dealerOpen) driveDealer(dt); };
@@ -9792,12 +9821,12 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
         if (typeof updateSuspRig === 'function') updateSuspRig();
         truck.visible = true; person.visible = false; if (trailerObj) trailerObj.visible = false;
         const aspect = w / Math.max(1, h);
-        const dist = aspect < 1 ? 6.9 : 6.7;
+        const dist = aspect < 1 ? 8.7 : 8.5;
         const fx = Math.sin(DEALER.face), fz = Math.cos(DEALER.face);
         const cx = DEALER_PAD.x + fx * dist, cz = DEALER_PAD.z + fz * dist;
         if (aspect < 1.25) { c.fov = Math.min(82, savedFov + (1.25 - aspect) * 34); c.updateProjectionMatrix(); }
-        c.position.set(cx, DEALER_PAD.y + 2.45, cz);
-        c.lookAt(DEALER_PAD.x, DEALER_PAD.y + 1.4, DEALER_PAD.z);
+        c.position.set(cx, DEALER_PAD.y + 2.75, cz);
+        c.lookAt(DEALER_PAD.x, DEALER_PAD.y + 1.35, DEALER_PAD.z);
         c.setViewOffset(w, h, 0, (dealerUI.offsetHeight + 12 - top) / 2, w, h);
         drawDealer(s, c);
       } finally {
@@ -10001,7 +10030,7 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
   const cabModal = document.createElement('div');
   cabModal.id = 'cabinModal'; cabModal.hidden = true;
   document.body.appendChild(cabModal);
-  let cabMode = null, stoveTab = 'cook', wardTab = 'outfits';
+  let cabMode = null, stoveTab = 'cook', wardTab = 'outfits', activeBayId = 'slot1';
   const cabOrigin = () => ({ x: CABIN.x - 5, z: CABIN.z - 4 });
   const CAB_STATIONS = [
     { id: 'bed', label: 'Bed', dx: -2.3, dz: -0.5 },
@@ -10018,6 +10047,15 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
     $('doors').appendChild(b);
     cabBtns[st.id] = b;
   }
+  const bayBtns = {};
+  ['slot1', 'slot2'].forEach((sid, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = `Parking Bay ${i + 1}`; b.hidden = true;
+    b.style.cssText = 'background:#38bdf8;color:#08202c;font-weight:700';
+    b.onclick = () => { activeBayId = sid; openCabin('bay'); };
+    $('doors').appendChild(b);
+    bayBtns[sid] = b;
+  });
   const closeCabin = () => { cabModal.hidden = true; cabMode = null; };
   const openCabin = mode => {
     if (mode === 'pet') { window._PH_OPEN_PETS?.(); return; }
@@ -10088,6 +10126,31 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
         }
       }
       cabModal.innerHTML = `<div class="sheet"><header><h1>Cabin Wardrobe</h1><button data-ca="close">Close</button></header>${tabs}<ul>${rows.join('')}</ul></div>`;
+    } else if (cabMode === 'bay') {
+      const api = window._PH_BAY_API;
+      const fleet = api?.ownedFleetList?.() || [{ id: 'pickup', rare: false, name: 'Old pickup' }];
+      const curEnt = api?.resolveBay?.(activeBayId) || null;
+      const otherId = activeBayId === 'slot1' ? 'slot2' : 'slot1';
+      const otherEnt = has(otherId) ? (api?.resolveBay?.(otherId) || null) : null;
+      const curDrive = G.fit?.rare ? { id: G.fit.rare, rare: true } : { id: G.truck || 'pickup', rare: false };
+      const sameV = (a, b) => !!(a && b && a.id === b.id && !!a.rare === !!b.rare);
+      const bayNum = activeBayId === 'slot2' ? 2 : 1;
+      const rows = [];
+      if (curEnt) {
+        const curName = fleet.find(v => sameV(v, curEnt))?.name || (curEnt.rare ? RARE[curEnt.id]?.[0] : curEnt.id);
+        rows.push(cabRow(`Currently Parked: ${curEnt.rare ? '★ ' : ''}${curName}`, 'Summon this vehicle to drive now (your active vehicle parks here).', '<span class="ph-pill equipped">In Bay</span>', `<button data-ca="baySummon" data-id="${curEnt.id}" data-r="${curEnt.rare ? 1 : 0}" class="is-eq">Drive Now</button><button data-ca="bayClear" class="is-alt">Empty</button>`));
+      } else {
+        rows.push(cabRow('Bay Empty', 'Assign any owned truck or restored Barn-Find below to display it here.', '<span class="ph-pill locked">Empty</span>', ''));
+      }
+      for (const v of fleet) {
+        const inHere = sameV(v, curEnt), inOther = sameV(v, otherEnt), driving = sameV(v, curDrive);
+        const pill = inHere ? '<span class="ph-pill equipped">Parked Here</span>' : inOther ? '<span class="ph-pill owned">Other Bay</span>' : driving ? '<span class="ph-pill buy">Driving</span>' : v.rare ? '<span class="ph-pill sell">Barn-Find</span>' : '<span class="ph-pill owned">Owned</span>';
+        const btns = inHere
+          ? `<button data-ca="baySummon" data-id="${v.id}" data-r="${v.rare ? 1 : 0}" class="is-eq">Summon</button>`
+          : `<button data-ca="bayPark" data-id="${v.id}" data-r="${v.rare ? 1 : 0}" class="is-buy">${inOther ? 'Move Here' : 'Park Here'}</button>${!driving ? `<button data-ca="baySummon" data-id="${v.id}" data-r="${v.rare ? 1 : 0}" class="is-own">Summon</button>` : ''}`;
+        rows.push(cabRow(`${v.rare ? '★ ' : ''}${v.name}`, v.rare ? 'Restored Barn-Find in your fleet.' : 'Dealership truck.', pill, btns));
+      }
+      cabModal.innerHTML = `<div class="sheet"><header><h1>Parking Bay ${bayNum}</h1><button data-ca="close">Close</button></header><p style="margin:4px 0 0;font-size:13px">Swap, assign, or summon any owned truck or restored Barn-Find.</p><ul>${rows.join('')}</ul></div>`;
     } else {
       const rows = [];
       for (const it of ITEMS.filter(i => i.tab === 'Cabin' && i.id !== 'guns')) {
@@ -10168,12 +10231,54 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
       for (const k in it.cost) G.store[k] -= it.cost[k];
       G.own.push(id); save(); dress(); hud(); unload(); toast(`${it.name} crafted!`); renderCabin(); return;
     }
+    if (a === 'bayPark') {
+      const id = btn.dataset.id, rare = btn.dataset.r === '1';
+      if (rare ? !(G.rare || []).includes(id) : !(id === 'pickup' || has(id))) return;
+      G.baySlots ??= {};
+      const otherId = activeBayId === 'slot1' ? 'slot2' : 'slot1';
+      const other = window._PH_BAY_API?.resolveBay?.(otherId);
+      if (other && other.id === id && !!other.rare === rare) G.baySlots[otherId] = null;
+      G.baySlots[activeBayId] = { id, rare };
+      save(); window._PH_SYNC_BAYS?.();
+      toast(`Parked ${rare ? (RARE[id]?.[0] || id) : ({ pickup: 'Old pickup', t4x4: 'Trail 4x4', hauler: 'Heavy hauler' }[id] || id)} in Parking Bay ${activeBayId === 'slot2' ? 2 : 1}!`);
+      renderCabin(); return;
+    }
+    if (a === 'bayClear') {
+      G.baySlots ??= {};
+      G.baySlots[activeBayId] = null;
+      save(); window._PH_SYNC_BAYS?.();
+      toast(`Parking Bay ${activeBayId === 'slot2' ? 2 : 1} cleared.`);
+      renderCabin(); return;
+    }
+    if (a === 'baySummon') {
+      const id = btn.dataset.id, rare = btn.dataset.r === '1';
+      if (rare ? !(G.rare || []).includes(id) : !(id === 'pickup' || has(id))) return;
+      const prev = G.fit?.rare ? { id: G.fit.rare, rare: true } : { id: G.truck || 'pickup', rare: false };
+      if (prev.id === id && prev.rare === rare) { closeCabin(); return; }
+      G.baySlots ??= {};
+      const otherId = activeBayId === 'slot1' ? 'slot2' : 'slot1';
+      const other = window._PH_BAY_API?.resolveBay?.(otherId);
+      if (other && other.id === id && !!other.rare === rare) G.baySlots[otherId] = null;
+      G.baySlots[activeBayId] = prev;
+      if (rare) { G.truck = 'pickup'; G.fit.rare = id; } else { G.truck = id; delete G.fit.rare; }
+      dress(); save(); hud(); window._PH_SYNC_BAYS?.();
+      const vName = rare ? (RARE[id]?.[0] || id) : ({ pickup: 'Old pickup', t4x4: 'Trail 4x4', hauler: 'Heavy hauler' }[id] || id);
+      toast(`Swapped to ${vName}! Previous vehicle parked in Bay ${activeBayId === 'slot2' ? 2 : 1}.`);
+      renderCabin(); return;
+    }
   };
-  /* Walk-up proximity tick for Home Cabin stations */
+  /* Walk-up proximity tick for Home Cabin stations + exterior Parking Bays */
   const tickCabSt = tick;
   tick = function(dt) {
     tickCabSt(dt);
     const uiClear = playing && !over && !scoped && !dealerOpen && !window._PH_MODAL_OPEN?.();
+    /* Parking Bays (exterior carports, unlocked via Cabin Workbench) */
+    ['slot1', 'slot2'].forEach((sid, i) => {
+      if (!uiClear || !onFoot || !has(sid) || !window._PH_BAY_COORDS) { bayBtns[sid].hidden = true; return; }
+      const bc = window._PH_BAY_COORDS(i);
+      const d = Math.hypot(man.x - (CABIN.x + bc.dx), man.z - (CABIN.z + bc.dz));
+      bayBtns[sid].hidden = d > 5.0;
+    });
     const inCab = onFoot && insideCabin();
     if (!uiClear || !inCab) {
       for (const st of CAB_STATIONS) cabBtns[st.id].hidden = true;
@@ -10209,9 +10314,9 @@ file.onchange=async()=>{reset();try{const j=JSON.parse(await file.files[0].text(
   };
 }
 
-/* Activate live 3D vehicle previews on Start Screen save slots now that all builders are ready */
-window._PH_SLOT_SHOTS_READY = true;
-if (!document.getElementById('start').hidden) try { slots(); } catch (e) { console.warn('slot init', e); }
+/* Activate live 3D vehicle models in Home Cabin parking bays now that all builders are ready */
+window._PH_BAYS_READY = true;
+try { window._PH_SYNC_BAYS?.(); } catch (e) { console.warn('bay init', e); }
 
 requestAnimationFrame(frame);
 })();
