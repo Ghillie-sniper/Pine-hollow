@@ -1656,14 +1656,19 @@ for(const b of document.querySelectorAll('[data-k]')){
  for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>set(false));
  b.addEventListener('contextmenu',e=>e.preventDefault());
 }
-{const st=document.getElementById('stick'),kn=document.getElementById('knob');let id=null,ox=0,oy=0;const m=42,R=62;
+{const st=document.getElementById('stick'),kn=document.getElementById('knob');let tid=null,pid=null,ox=0,oy=0;const m=42,R=62;
  window._PH_STICK_ID=null;
- const hide=()=>{id=null;window._PH_STICK_ID=null;stickX=stickY=0;kn.style.transform='';st.classList.remove('on');};
- const canStick=e=>playing&&!over&&!document.body.classList.contains('scoped')&&$('menu').hidden&&$('bag').hidden&&(!document.getElementById('pause')||document.getElementById('pause').hidden)&&(!document.getElementById('shopModal')||document.getElementById('shopModal').hidden)&&e.target.id==='view'&&e.clientX<innerWidth*.45&&e.clientY>innerHeight*.22;
- const move=e=>{let dx=e.clientX-ox,dy=e.clientY-oy;const d=Math.hypot(dx,dy);if(d>m){dx*=m/d;dy*=m/d;}kn.style.transform=`translate(${dx}px,${dy}px)`;const stickMag=Math.min(1,d/42);if(stickMag<.12){stickX=stickY=0;}else{stickX=(dx/(d||1))*stickMag;stickY=(dy/(d||1))*stickMag;}};
- addEventListener('pointerdown',e=>{if(id!==null||!canStick(e))return;e.preventDefault();id=e.pointerId;window._PH_STICK_ID=id;ox=e.clientX;oy=e.clientY;st.style.left=(ox-R)+'px';st.style.top=(oy-R)+'px';kn.style.transform='';stickX=stickY=0;st.classList.add('on');},{passive:false,capture:true});
- addEventListener('pointermove',e=>{if(e.pointerId===id)move(e);});
- for(const n of ['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerId===id)hide();});
+ const hide=()=>{tid=null;pid=null;window._PH_STICK_ID=null;stickX=stickY=0;kn.style.transform='';st.classList.remove('on');};
+ const canStick=(target,cx,cy)=>playing&&!over&&!document.body.classList.contains('scoped')&&$('menu').hidden&&$('bag').hidden&&(!document.getElementById('pause')||document.getElementById('pause').hidden)&&(!document.getElementById('shopModal')||document.getElementById('shopModal').hidden)&&target&&target.id==='view'&&cx<innerWidth*.45&&cy>innerHeight*.22;
+ const begin=(cx,cy)=>{ox=cx;oy=cy;st.style.left=(ox-R)+'px';st.style.top=(oy-R)+'px';kn.style.transform='';stickX=stickY=0;st.classList.add('on');};
+ const update=(cx,cy)=>{const dx=cx-ox,dy=cy-oy,d=Math.hypot(dx,dy);if(d<.001){kn.style.transform='';stickX=stickY=0;return;}const ux=dx/d,uy=dy/d,kd=Math.min(d,m);kn.style.transform=`translate(${ux*kd}px,${uy*kd}px)`;const stickMag=d>=m?1.0:d/m;if(stickMag<.12){stickX=stickY=0;}else{stickX=ux*stickMag;stickY=uy*stickMag;}};
+ const findTouch=(list,id)=>{for(let i=0;i<list.length;i++)if(list[i].identifier===id)return list[i];return null;};
+ addEventListener('touchstart',e=>{if(tid!==null||pid!==null)return;for(let i=0;i<e.changedTouches.length;i++){const t=e.changedTouches[i];if(canStick(e.target,t.clientX,t.clientY)){e.preventDefault();tid=t.identifier;window._PH_STICK_ID=tid;begin(t.clientX,t.clientY);break;}}},{passive:false,capture:true});
+ addEventListener('touchmove',e=>{if(tid===null)return;const t=findTouch(e.touches,tid)||findTouch(e.changedTouches,tid);if(!t)return;e.preventDefault();update(t.clientX,t.clientY);},{passive:false,capture:true});
+ for(const n of ['touchend','touchcancel'])addEventListener(n,e=>{if(tid===null)return;if(findTouch(e.changedTouches,tid))hide();},{capture:true});
+ addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||tid!==null||pid!==null||!canStick(e.target,e.clientX,e.clientY))return;e.preventDefault();pid=e.pointerId;window._PH_STICK_ID=pid;begin(e.clientX,e.clientY);},{passive:false,capture:true});
+ addEventListener('pointermove',e=>{if(e.pointerType!=='touch'&&pid!==null&&e.pointerId===pid)update(e.clientX,e.clientY);});
+ for(const n of ['pointerup','pointercancel'])addEventListener(n,e=>{if(pid!==null&&e.pointerId===pid)hide();});
  addEventListener('blur',hide);}
 const modeBtn=document.getElementById('mode');
 function showMode(){document.body.classList.toggle('one',oneStick);modeBtn.textContent=oneStick?'Two controls':'One stick';}
@@ -3005,17 +3010,24 @@ function frame(now){
  else if(!onFoot){
   camHeld=Math.max(0,camHeld-dt);
   if(!camHeld&&Math.abs(car.v)>2){const back=Math.min(1,dt*2);driveYaw-=Math.atan2(Math.sin(driveYaw),Math.cos(driveYaw))*back;drivePitch-=drivePitch*back;}
-  const va=car.a+driveYaw,reach=13*camZoom*Math.max(.4,1-Math.max(0,drivePitch)*.6),ahead=3*Math.max(0,Math.cos(driveYaw));
-  want.set(car.x-Math.sin(va)*reach,truck.position.y+Math.max(3,9+drivePitch*14)*camZoom,car.z-Math.cos(va)*reach);
+  const cm=window._PH_CAM_MODE||0;
+  const dReach=cm===1?9.5:cm===2?18.5:13,dH=cm===1?5.8:cm===2?13.5:9,dMinH=cm===1?2.6:cm===2?5.5:3,dAhead=cm===1?4:cm===2?4.5:3;
+  const va=car.a+driveYaw,reach=dReach*camZoom*Math.max(.4,1-Math.max(0,drivePitch)*.6),ahead=dAhead*Math.max(0,Math.cos(driveYaw));
+  want.set(car.x-Math.sin(va)*reach,truck.position.y+Math.max(dMinH,dH+drivePitch*(cm===2?18:14))*camZoom,car.z-Math.cos(va)*reach);
   want.y=Math.max(want.y,ground(want.x,want.z)+Math.min(6,3+3*camZoom));
   if(snap)cam.position.copy(want);else cam.position.lerp(want,1-Math.pow(camHeld?.0005:.03,dt));
   look.set(car.x+Math.sin(car.a)*ahead,truck.position.y+1.5,car.z+Math.cos(car.a)*ahead);cam.lookAt(look);}
  if(onFoot){const y=height(man.x,man.z);person.position.set(man.x,y+jumpY,man.z);person.rotation.y=man.a;person.scale.y=crouched?.7:1;
   if(!over){const cy=Math.max(y+jumpY,WATER-.6);if(snap||_camFootY===null)_camFootY=cy;else _camFootY+=(cy-_camFootY)*(1-Math.exp(-10*dt));
    if(playing){camYaw-=lookX*Math.abs(lookX)*dt*2.8;camPitch=Math.max(-.35,Math.min(.8,camPitch+lookY*Math.abs(lookY)*dt*1.6));}
-   const armedCam=typeof GUNS!=='undefined'&&typeof hk==='function'&&!!GUNS[hk().sel]&&(typeof aimBlocked!=='function'||!aimBlocked());
+   const cm=window._PH_CAM_MODE||0;
    const ya=man.a+camYaw,fx=Math.sin(ya),fz=Math.cos(ya),rx=-fz,rz=fx;
-   const el=camPitch*.85,dist=armedCam?4.2:4.6,sh=armedCam?.62:.55,baseH=crouched?1.55:2.0,lookH=crouched?1.32:1.68;
+   /* 4 Camera presets: 0 Wide 3P (5.6m/2.3m/-8deg/0.5m), 1 Shoulder Aim (3.4m/1.75m/0.75m), 2 Far Trail (8.0m/3.8m/0.35m), 3 1P */
+   const dist=cm===1?3.4:cm===2?8.0:5.6;
+   const sh=cm===1?.75:cm===2?.35:.50;
+   const baseH=cm===1?(crouched?1.38:1.75):cm===2?(crouched?3.2:3.8):(crouched?1.75:2.3);
+   const lookH=cm===1?(crouched?1.28:1.62):cm===2?(crouched?1.2:1.5):(crouched?1.25:1.55);
+   const el=camPitch*.85+(cm===1?0:cm===2?.16:.14);
    const dh=dist*Math.cos(el);
    want.set(man.x-fx*dh+rx*sh,_camFootY+baseH+dist*Math.sin(el),man.z-fz*dh+rz*sh);
    want.y=Math.max(want.y,ground(want.x,want.z)+.55);
@@ -3947,10 +3959,19 @@ window._PH_JOBS={
   setTimeout(()=>{if(conn&&conn.open)try{conn.send({t:'job_sync',job:activeJob(),ver:jobSyncVer});}catch(e){}},950);
  }
 };
-/* ===== first person view, walking and driving ===== */
-{let fp=false;try{fp=localStorage.getItem('firstPerson')==='1';}catch(e){}
-const b=document.createElement('button');b.id='fp';$('cam').after(b);const label=()=>b.textContent=fp?'Chase view':'First person';label();
-b.onclick=()=>{fp=!fp;snap=true;label();try{localStorage.setItem('firstPerson',fp?'1':'0');}catch(e){}};
+/* ===== camera modes (Wide 3P, Shoulder Aim 3P, Far Trail, First-Person 1P) ===== */
+{const CM_NAMES=['Wide','Aim','Far','1P'];
+let camMode=0;
+try{const sm=localStorage.getItem('pineCamMode');if(sm!==null&&['0','1','2','3'].includes(sm))camMode=+sm;else if(localStorage.getItem('firstPerson')==='1')camMode=3;}catch(e){}
+let fp=camMode===3;
+window._PH_CAM_MODE=camMode;
+const b=document.createElement('button');b.id='fp';$('cam').after(b);
+const label=()=>{b.textContent='Cam: '+CM_NAMES[camMode];const cb=document.getElementById('cambtn');if(cb)cb.textContent='Cam: '+CM_NAMES[camMode];};
+const setCamMode=m=>{camMode=((m%4)+4)%4;fp=camMode===3;window._PH_CAM_MODE=camMode;snap=true;label();try{localStorage.setItem('pineCamMode',String(camMode));localStorage.setItem('firstPerson',fp?'1':'0');}catch(e){}};
+window._PH_CYCLE_CAM=()=>setCamMode(camMode+1);
+window._PH_SYNC_CAM_UI=label;
+label();
+b.onclick=()=>setCamMode(camMode+1);
 const _fpPos=new THREE.Vector3(),_fpLook=new THREE.Vector3();
 let _wasFpNear=false;
 const draw=R.render.bind(R);
@@ -3981,7 +4002,7 @@ R.render=(s,c)=>{const on=fp&&playing&&!over&&!scoped,drv=window._PH_CAB_DRIVER,
 {const el=$('view'),pts=new Map();
 const free=()=>playing&&!over&&!scoped;
 const zoomCam=k=>camZoom=Math.max(.6,Math.min(2,camZoom*k));
-el.addEventListener('pointerdown',e=>{if(!free()||e.pointerId===window._PH_STICK_ID)return;el.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);});
+el.addEventListener('pointerdown',e=>{if(!free()||e.pointerId===window._PH_STICK_ID)return;if(e.pointerType==='touch'&&e.clientX<innerWidth*.45&&e.clientY>innerHeight*.22&&$('menu').hidden&&$('bag').hidden&&(!document.getElementById('pause')||document.getElementById('pause').hidden)&&(!document.getElementById('shopModal')||document.getElementById('shopModal').hidden))return;el.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);});
 el.addEventListener('pointermove',e=>{if(e.pointerId===window._PH_STICK_ID)return;const p=pts.get(e.pointerId);if(!p||!free())return;const dx=e.clientX-p[0],dy=e.clientY-p[1];
  if(pts.size>1){const o=[...pts].find(([id])=>id!==e.pointerId)[1],a=Math.hypot(p[0]-o[0],p[1]-o[1]),b=Math.hypot(e.clientX-o[0],e.clientY-o[1]);if(a>10&&b>10)zoomCam(a/b);}
  else if(onFoot){camYaw-=dx*.006;camPitch=Math.max(-.35,Math.min(.8,camPitch+dy*.004));}
@@ -7527,7 +7548,10 @@ $('bag').addEventListener('click',e=>{if(!e.target.dataset.raw||!(inBag().meat>0
 /* ===== phone HUD: tappable map, full-screen menu, drag to look ===== */
 {const mini=$('mini');mini.style.cssText+=';cursor:pointer;touch-action:manipulation;pointer-events:auto';mini.onclick=()=>{if(playing&&!over&&!scoped)mapPage();};
 const side=document.createElement('div');side.id='side';side.className='ui';document.body.appendChild(side);
-const menuB=document.createElement('button');menuB.id='pausebtn';menuB.textContent='Menu';side.append(menuB,$('build'),$('bagbtn'));
+const menuB=document.createElement('button');menuB.id='pausebtn';menuB.textContent='Menu';
+const camModeB=document.createElement('button');camModeB.id='cambtn';camModeB.type='button';camModeB.onclick=()=>window._PH_CYCLE_CAM?.();
+side.append(menuB,camModeB,$('build'),$('bagbtn'));
+window._PH_SYNC_CAM_UI?.();
 const pause=document.createElement('div');pause.id='pause';pause.hidden=true;pause.innerHTML='<div><button id="resume">Resume</button></div>';document.body.appendChild(pause);
 const list=pause.firstChild,shut=()=>pause.hidden=true;
 const find=t=>[...document.querySelectorAll('button')].find(b=>b.textContent.startsWith(t));
